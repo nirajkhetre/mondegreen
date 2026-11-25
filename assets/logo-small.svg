@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>mondegreen</title>
+  <defs><clipPath id="sung"><rect width="322" height="512"/></clipPath></defs>
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="#17131e"/>
+  <path d="M124 396 V262 A66 66 0 0 1 256 262 V396 M256 262 A66 66 0 0 1 388 262 V396" fill="none" stroke="#f3eee4" stroke-width="80" stroke-linecap="round" stroke-linejoin="round"/>
+  <path clip-path="url(#sung)" d="M124 396 V262 A66 66 0 0 1 256 262 V396 M256 262 A66 66 0 0 1 388 262 V396" fill="none" stroke="#c6ff3d" stroke-width="80" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="322" cy="84" r="50" fill="#c6ff3d"/>
+</svg>

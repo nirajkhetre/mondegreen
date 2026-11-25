@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- the twelve overlay looks, each on a real listen-mode scene as its "desktop". Rendered by tools/render.js -->
+<style>
+  @font-face { font-family: Anybody; src: url(../fonts/Anybody.ttf); font-weight: 100 900; font-stretch: 50% 150%; }
+  @font-face { font-family: Anybody; src: url(../fonts/Anybody-Italic.ttf); font-style: italic; font-weight: 100 900; font-stretch: 50% 150%; }
+  @font-face { font-family: Fraunces; src: url(../fonts/Fraunces.ttf); font-weight: 100 900; }
+  @font-face { font-family: 'Geist Mono'; src: url(../fonts/GeistMono.ttf); font-weight: 100 900; }
+  :root { --ink: #15121c; --paper: #f3eee4; --lime: #c6ff3d; }
+  html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; }
+  body { background: var(--paper); color: var(--ink); font-family: Fraunces, serif; padding: 44px 48px; box-sizing: border-box;
+    background-image: repeating-linear-gradient(180deg, transparent 0 41px, rgba(21, 18, 28, .06) 41px 42px); }
+  header { display: flex; align-items: baseline; gap: 20px; margin-bottom: 30px; }
+  h2 { margin: 0; font: italic 900 50px/1 Anybody; white-space: nowrap; font-stretch: 110%; letter-spacing: -.03em; }
+  h2 span { background: linear-gradient(transparent 55%, var(--lime) 55% 92%, transparent 92%); }
+  header p { margin: 0; font: 400 24px/1.2 Fraunces; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .card { border: 3px solid var(--ink); border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 7px 7px 0 var(--ink); }
+  .stage { position: relative; height: 190px; display: grid; place-items: center; overflow: hidden; }
+  .stage::before { content: ''; position: absolute; inset: -20px; background: var(--bg) center / cover; filter: blur(6px) saturate(1.1) brightness(.78); }
+  .stage img { position: relative; max-width: 92%; max-height: 82%; object-fit: contain; }
+  .meta { display: flex; align-items: baseline; gap: 12px; padding: 14px 18px 16px; border-top: 3px solid var(--ink); }
+  .meta b { font: 800 24px/1 Anybody; font-stretch: 105%; white-space: nowrap; }
+  .meta p { margin: 0; font: 400 16px/1.25 Fraunces; color: #3b3546; }
+</style></head>
+<body>
+  <header><h2><span>12 looks</span> for the overlay</h2><p>Each one lights up every word the moment it's sung.</p></header>
+  <div class="grid" id="grid"></div>
+  <script>
+    const LOOKS = [
+      ['sticker', 'Sticker Singer', 'A headphone blob sings along; words pump on the kick.', 'lounge'],
+      ['island', 'Island', 'A black notch that stretches to fit every line.', 'aurora'],
+      ['poster', 'Poster Slam', 'Kinetic type: each word slams in on its own sticker.', 'mono'],
+      ['wave', 'Wave Riders', 'Letters surf a wave that rolls once per beat.', 'cosmos'],
+      ['gravity', 'Gravity', 'Words drop from the sky, bounce, and hop on the beat.', 'rooftop'],
+      ['zine', 'Zine', 'A ransom-note collage, one magazine per letter.', 'halo'],
+      ['flap', 'Split-Flap', 'A departures board that spins, then lands.', 'drive'],
+      ['thread', 'Text Thread', 'The song texts you, one bubble per line.', 'texts'],
+      ['label', 'Label Maker', 'Each word punched onto its own strip of tape.', 'lounge'],
+      ['neon', 'Neon Sign', 'Glass tubes that flicker on as they’re sung.', 'rave'],
+      ['silk', 'Silk', 'A soft light sweeps through each word.', 'aurora'],
+      ['terminal', 'Terminal', 'Typed at the singer’s pace, cursor on the beat.', 'arena'],
+    ]
+    const grid = document.getElementById('grid')
+    for (const [k, name, about, bg] of LOOKS) {
+      const c = document.createElement('div'); c.className = 'card'
+      c.innerHTML = `<div class="stage" style="--bg:url(../docs/img/scenes/${bg}.jpg)"><img src="../docs/img/looks/${k}.png" alt=""></div><div class="meta"><b></b><p></p></div>`
+      c.querySelector('b').textContent = name; c.querySelector('p').textContent = about
+      grid.append(c)
+    }
+  </script>
+</body></html>

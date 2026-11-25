@@ -1,0 +1,234 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>mondegreen</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  :root { --paper: #f3eee4; --ink: #121016; --card: #fffdf8; --accent: #c6ff3d; --soft: #e8e1d3; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font-family: Anybody, sans-serif; overflow: hidden; }
+  body { background-image: radial-gradient(rgba(18, 16, 22, .09) 1px, transparent 1.4px); background-size: 18px 18px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .mono { font-family: 'Geist Mono', monospace; }
+
+  header { height: 68px; display: flex; align-items: center; gap: 18px; padding: 0 16px 0 20px; -webkit-app-region: drag;
+    border-bottom: 3px solid var(--ink); background: var(--paper); }
+  header button, header .np { -webkit-app-region: no-drag; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-stretch: 125%; font-size: 22px; letter-spacing: -.01em; }
+  .brand svg { width: 38px; height: 38px; }
+  .np { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; margin-left: 12px; }
+  .np img { width: 40px; height: 40px; border-radius: 8px; border: 3px solid var(--ink); object-fit: cover; background: var(--accent); box-shadow: 3px 3px 0 var(--ink); }
+  .np .t { min-width: 0; line-height: 1.15; }
+  .np b { display: block; font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np span { font-size: 13px; opacity: .65; }
+  .badge { flex: none; padding: 5px 10px; border: 2.5px solid var(--ink); border-radius: 999px; font: 700 11px 'Geist Mono', monospace;
+    text-transform: uppercase; letter-spacing: .04em; background: var(--card); white-space: nowrap; }
+  .badge.word { background: var(--accent); }
+  .badge.no { background: var(--ink); color: var(--paper); }
+  .x { border: 3px solid var(--ink); background: var(--card); border-radius: 12px; padding: 7px 12px 8px; font-weight: 800; box-shadow: 0 4px 0 var(--ink); }
+  .x:active, .key:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ink); }
+
+  main { height: calc(100% - 68px); display: grid; grid-template-columns: 460px 1fr; }
+  .left { padding: 20px; border-right: 3px solid var(--ink); display: flex; flex-direction: column; gap: 18px; overflow: auto; }
+  .left > * { flex: none; }
+  .right { padding: 20px 22px 40px; overflow: auto; }
+  h2 { margin: 2px 0 12px; font-size: 26px; font-weight: 900; font-stretch: 120%; letter-spacing: -.01em; }
+  h3 { margin: 0 0 12px; font: 700 12px 'Geist Mono', monospace; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+  .card { background: var(--card); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 6px 6px 0 var(--ink); padding: 16px; }
+  .right .card { margin-bottom: 18px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid2 .card { margin: 0 0 18px; }
+  .hint { font-size: 13px; opacity: .62; margin: 8px 0 0; line-height: 1.35; }
+
+  /* live preview "on air" */
+  .onair { padding: 0; overflow: hidden; }
+  .onair .top { display: flex; align-items: center; gap: 12px; padding: 12px 14px 11px; border-bottom: 3px solid var(--ink); }
+  .onair .under { display: flex; align-items: center; gap: 8px; padding: 10px 14px 12px; border-top: 3px solid var(--ink); font: 600 11px 'Geist Mono', monospace; text-transform: uppercase; letter-spacing: .05em; }
+  .sticker { padding: 3px 9px; border: 2.5px solid var(--ink); border-radius: 8px; background: #ff4f6d; color: #fff; font: 800 12px 'Geist Mono', monospace;
+    letter-spacing: .08em; rotate: -3deg; box-shadow: 2px 2px 0 var(--ink); white-space: nowrap; }
+  .sticker::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #fff; margin-right: 6px; vertical-align: 1px;
+    animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0 } }
+  .onair .name { font-weight: 800; font-stretch: 115%; font-size: 15px; flex: 1; }
+  .screen { position: relative; aspect-ratio: 1120 / 380; overflow: hidden; transition: background .3s; }
+  .screen.dark { background: #16141d; }
+  .screen.light { background: #fbfaf7 repeating-linear-gradient(180deg, transparent 0 26px, #e6e2da 26px 28px) 0 18px / 100% 100% no-repeat; }
+  .screen.code { background: #1c1f26; background-image: linear-gradient(90deg, #6aa5ff 0 18%, transparent 0 22%, #c792ea 0 36%, transparent 0),
+    linear-gradient(90deg, #d4d4d4 0 9%, transparent 0 12%, #f78c6c 0 40%, transparent 0), linear-gradient(90deg, #8bd5a0 0 28%, transparent 0),
+    linear-gradient(90deg, #6aa5ff 0 12%, transparent 0 15%, #d4d4d4 0 52%, transparent 0);
+    background-size: 70% 6px; background-repeat: no-repeat; background-position: 28px 24px, 50px 48px, 50px 72px, 28px 96px; }
+  .screen.photo { background: linear-gradient(160deg, #ffb38a, #ff6f91 40%, #6a5cff 75%, #1f1b4d); }
+  .fit { position: absolute; left: 0; top: 0; width: 1120px; height: 380px; transform-origin: 0 0; }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .key { border: 3px solid var(--ink); background: var(--card); border-radius: 12px; padding: 7px 12px 8px; font-weight: 750; font-stretch: 108%;
+    font-size: 14px; box-shadow: 0 4px 0 var(--ink); transition: background .15s; white-space: nowrap; }
+  .key.small { padding: 4px 8px 5px; font-size: 12px; border-radius: 9px; box-shadow: 0 3px 0 var(--ink); border-width: 2.5px; }
+  .key.on { background: var(--accent); }
+  .key.big { font-size: 16px; padding: 11px 18px 12px; font-weight: 850; }
+
+  /* where it sits: a little monitor you click or drag inside */
+  .monitor { display: flex; flex-direction: column; align-items: center; margin: 4px 0 14px; }
+  .glass { position: relative; width: 100%; aspect-ratio: 16 / 9.4; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; cursor: crosshair;
+    background: linear-gradient(140deg, #2b2840, #15131c); box-shadow: inset 0 -16px 0 rgba(255, 255, 255, .06); }
+  .glass .snap { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: rgba(255, 255, 255, .22); }
+  .glass .bar { position: absolute; height: 8%; min-height: 14px; border-radius: 8px; background: var(--accent); border: 2.5px solid var(--ink);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .25); translate: -50% -50%; cursor: grab; transition: left .25s cubic-bezier(.3, 1.4, .5, 1), top .25s cubic-bezier(.3, 1.4, .5, 1); }
+  .glass.dragging .bar { transition: none; cursor: grabbing; }
+  .glass .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 7%; background: rgba(255, 255, 255, .08); }
+  .stand { width: 22%; height: 16px; border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 10px 10px; background: var(--soft); }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  /* looks gallery */
+  .looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .look { text-align: left; padding: 0; overflow: hidden; border: 3px solid var(--ink); border-radius: 16px; background: var(--card);
+    box-shadow: 0 5px 0 var(--ink); transition: translate .15s, box-shadow .15s; }
+  .look:hover { translate: 0 -3px; box-shadow: 0 8px 0 var(--ink); }
+  .look .screen { aspect-ratio: 1120 / 380; border-bottom: 3px solid var(--ink); }
+  .look .meta { padding: 9px 12px 11px; }
+  .look b { font-size: 16px; font-weight: 850; font-stretch: 112%; }
+  .look p { margin: 3px 0 0; font-size: 12.5px; opacity: .65; line-height: 1.3; }
+  .look.on { background: var(--accent); box-shadow: 0 5px 0 var(--ink), 0 0 0 4px var(--paper), 0 0 0 7px var(--ink); }
+  .look.on .meta b::after { content: 'on screen'; margin-left: 8px; padding: 2px 7px; border-radius: 6px; background: var(--ink); color: var(--accent);
+    font: 700 10px 'Geist Mono', monospace; vertical-align: 3px; text-transform: uppercase; letter-spacing: .06em; }
+
+  /* sliders as chunky keycap rails */
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; background: transparent; margin: 0; }
+  input[type=range]::-webkit-slider-runnable-track { height: 14px; border: 3px solid var(--ink); border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent) var(--fill, 50%), var(--card) var(--fill, 50%)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%;
+    background: var(--card); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); cursor: grab; }
+  .ends { display: flex; justify-content: space-between; font: 600 11px 'Geist Mono', monospace; opacity: .6; text-transform: uppercase; letter-spacing: .05em; }
+  .val { float: right; font: 700 13px 'Geist Mono', monospace; opacity: 1; letter-spacing: 0; text-transform: none; }
+
+  .swatches { display: flex; gap: 8px; margin-top: 12px; }
+  .sw { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+  .sw.on { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .sw.pick { position: relative; overflow: hidden; background: conic-gradient(#ff5f5f, #ffd23f, #c6ff3d, #3dffc0, #6b93ff, #b892ff, #ff5fae, #ff5f5f); }
+  .sw.pick input { position: absolute; inset: -8px; opacity: 0; cursor: pointer; }
+
+  .chip { display: inline-flex; align-items: center; gap: 8px; border: 3px solid var(--ink); border-radius: 999px; padding: 6px 14px 7px 8px;
+    background: var(--card); font-weight: 750; box-shadow: 0 3px 0 var(--ink); }
+  .chip i { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--soft); transition: background .2s, scale .25s cubic-bezier(.3, 1.8, .5, 1); }
+  .chip.on i { background: var(--accent); scale: 1.12; box-shadow: inset -3px -3px 0 rgba(0, 0, 0, .12); }
+
+  .sync .readout { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .sync .num { font: 700 34px 'Geist Mono', monospace; letter-spacing: -.02em; min-width: 150px; }
+  .tap { flex: 1; min-height: 70px; font-size: 22px; font-weight: 900; font-stretch: 125%; background: var(--accent); border-radius: 16px; }
+  .tap.hit { animation: tap .35s cubic-bezier(.3, 1.8, .5, 1); }
+  @keyframes tap { 30% { scale: .94 } }
+  .listen { background: #15121d; color: #fff; }
+  .listen h3 { opacity: .6; }
+  .listen .hint { color: #fff; opacity: .6; }
+  .listen kbd { background: #2a2633; color: #fff; border-color: #000; }
+  .scenes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .scene { padding: 0; border: 2.5px solid #000; border-radius: 12px; overflow: hidden; background: #221d2c; color: #fff; text-align: left; box-shadow: 0 3px 0 #000; }
+  .scene i { display: block; height: 46px; border-bottom: 2.5px solid #000; }
+  .scene b { display: block; padding: 5px 7px 0; font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scene span { display: block; padding: 0 7px 6px; font: 600 9.5px 'Geist Mono', monospace; opacity: .6; text-transform: uppercase; }
+  .scene.on { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .listen .key { background: #2a2633; color: #fff; border-color: #000; box-shadow: 0 3px 0 #000; }
+  .listen .key.on { background: var(--accent); color: var(--ink); }
+  .go { width: 100%; background: var(--accent) !important; color: var(--ink) !important; font-size: 18px; padding: 14px; }
+  .keys-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; font-size: 14px; }
+  kbd { display: inline-block; min-width: 26px; padding: 3px 7px 4px; margin-right: 3px; border: 2.5px solid var(--ink); border-radius: 8px; background: var(--card);
+    box-shadow: 0 3px 0 var(--ink); font: 700 12px 'Geist Mono', monospace; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="-62 -76 124 134"><path transform="translate(5 5)" fill="#121016" d="M0-48C30-48 48-26 48 6 48 36 30 52 0 52-30 52-48 36-48 6-48-26-30-48 0-48Z"/>
+      <path fill="#fffdf8" stroke="#121016" stroke-width="5" d="M0-48C30-48 48-26 48 6 48 36 30 52 0 52-30 52-48 36-48 6-48-26-30-48 0-48Z"/>
+      <rect x="-19" y="-16" width="11" height="22" rx="5.5" fill="#121016"/><rect x="8" y="-16" width="11" height="22" rx="5.5" fill="#121016"/>
+      <path d="M-47 0C-52-78 52-78 47 0" fill="none" stroke="#121016" stroke-width="11" stroke-linecap="round"/>
+      <rect x="-59" y="-17" width="19" height="35" rx="9.5" fill="var(--accent)" stroke="#121016" stroke-width="5"/><rect x="40" y="-17" width="19" height="35" rx="9.5" fill="var(--accent)" stroke="#121016" stroke-width="5"/></svg>
+    mondegreen
+  </div>
+  <div class="np"><img id="npArt" alt=""><div class="t"><b id="npTitle">Nothing playing</b><span id="npArtist">play a song on Spotify (or YouTube) and it shows up here</span></div>
+    <span class="badge" id="npBadge">waiting</span></div>
+  <button class="x" id="close">close <span class="mono">esc</span></button>
+</header>
+<main>
+  <section class="left">
+    <div class="card onair">
+      <div class="top"><span class="sticker">ON AIR</span><span class="name" id="lookName">Sticker Singer</span></div>
+      <div class="screen dark" id="big"><div class="fit"></div></div>
+      <div class="under">try it over <div class="seg" id="bgs"><button class="key small" data-bg="dark">dark</button><button class="key small" data-bg="light">docs</button>
+          <button class="key small" data-bg="code">code</button><button class="key small" data-bg="photo">wallpaper</button></div></div>
+    </div>
+
+    <div class="card listen">
+      <h3>Just listening?</h3>
+      <div class="scenes" id="sceneCards"></div>
+      <button class="key big go" id="go">Go full screen</button>
+      <p class="hint">Lyrics take the whole screen inside a world built from the song's cover, moving on the beat. <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>F</kbd> from anywhere, <kbd>Esc</kbd> to come back.</p>
+    </div>
+
+    <div class="card">
+      <h3>Where it sits</h3>
+      <div class="monitor"><div class="glass" id="glass"><div class="taskbar"></div><div class="bar" id="bar"></div></div><div class="stand"></div></div>
+      <div class="row"><button class="key big" id="place">Place it by hand</button><div class="seg" id="displays"></div></div>
+      <p class="hint">Click or drag inside the little screen, or place it by hand: drag the real lyrics anywhere, scroll to resize, press Enter when done.</p>
+    </div>
+  </section>
+
+  <section class="right">
+    <h2>Pick a look</h2>
+    <div class="seg" id="vibes" style="margin:-2px 0 16px"></div>
+    <div class="looks" id="looks"></div>
+
+    <div class="grid2">
+      <div class="card"><h3>Size <span class="val" id="sizeV"></span></h3><input type="range" id="size" min="0.6" max="1.8" step="0.05">
+        <div class="ends"><span>whisper</span><span>billboard</span></div></div>
+      <div class="card"><h3>Beat punch <span class="val" id="punchV"></span></h3><input type="range" id="punch" min="0" max="1.4" step="0.05">
+        <div class="ends"><span>chill</span><span>unhinged</span></div></div>
+    </div>
+
+    <div class="card"><h3>Colour</h3>
+      <div class="seg"><button class="key" id="colArt">From the album art</button><button class="key" id="colPick">One colour, always</button></div>
+      <div class="swatches" id="swatches"></div>
+      <p class="hint">Album art picks the loudest colour on each cover, so every song gets its own glow.</p>
+    </div>
+
+    <div class="card sync"><h3>Sync for this song</h3>
+      <div class="readout"><span class="num" id="off">±0.00s</span>
+        <div class="seg"><button class="key" data-nudge="-100">−0.1s</button><button class="key" data-nudge="100">+0.1s</button><button class="key" id="reset">reset</button></div></div>
+      <button class="key tap" id="tap">TAP when you hear a line start</button>
+      <p class="hint">Lyrics early or late? Tap the moment a new line begins in your ears. It snaps to that line and remembers this song. Works from anywhere with <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>T</kbd>.</p>
+      <h3 style="margin-top:18px">Headphones <span class="val" id="delayV"></span></h3>
+      <div class="seg" id="delays"><button class="key" data-delay="0">Wired / speakers</button><button class="key" data-delay="220">Bluetooth</button></div>
+      <input type="range" id="delay" min="0" max="500" step="10" style="margin-top:8px">
+      <p class="hint">Bluetooth plays sound a little late. This holds lyrics and beats back to match, for every song.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><h3>Show</h3>
+        <div class="seg" style="gap:10px"><button class="chip" data-opt="next"><i></i>Next line</button><button class="chip" data-opt="singer"><i></i>Singer</button>
+          <button class="chip" data-opt="tag"><i></i>Song tag</button></div></div>
+      <div class="card"><h3>When paused, hide after</h3>
+        <div class="seg" id="hides"><button class="key" data-hide="5">5s</button><button class="key" data-hide="15">15s</button><button class="key" data-hide="60">1 min</button><button class="key" data-hide="0">never</button></div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><h3>Start &amp; smoothness</h3><button class="chip" id="login"><i></i>Start with Windows</button>
+        <div class="seg" style="margin-top:12px"><button class="key" data-fps="60">Silky 60 fps</button><button class="key" data-fps="30">Battery 30 fps</button></div>
+        <p class="hint">It waits quietly in the tray and appears when music plays. 30 fps draws half as often.</p></div>
+      <div class="card"><h3>Shortcuts</h3>
+        <div class="keys-list">
+          <span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd></span><span>hide / show</span>
+          <span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>K</kbd></span><span>next look</span>
+          <span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>T</kbd></span><span>tap sync</span>
+          <span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>[</kbd><kbd>]</kbd></span><span>lyrics earlier / later</span>
+          <span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>M</kbd></span><span>place by hand</span>
+          <span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>F</kbd></span><span>listen mode, full screen</span>
+        </div></div>
+    </div>
+  </section>
+</main>
+
+<script src="engine.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

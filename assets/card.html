@@ -1,0 +1,69 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- the README banner (1280x420) and, with ?v=social, the social preview (1280x640). Rendered by tools/render.js -->
+<style>
+  @font-face { font-family: Anybody; src: url(../fonts/Anybody.ttf); font-weight: 100 900; font-stretch: 50% 150%; }
+  @font-face { font-family: Anybody; src: url(../fonts/Anybody-Italic.ttf); font-style: italic; font-weight: 100 900; font-stretch: 50% 150%; }
+  @font-face { font-family: Fraunces; src: url(../fonts/Fraunces.ttf); font-weight: 100 900; }
+  @font-face { font-family: Fraunces; src: url(../fonts/Fraunces-Italic.ttf); font-style: italic; font-weight: 100 900; }
+  @font-face { font-family: 'Geist Mono'; src: url(../fonts/GeistMono.ttf); font-weight: 100 900; }
+  :root { --ink: #15121c; --paper: #f3eee4; --lime: #c6ff3d; --pink: #ff5fae; --blue: #6b93ff; --sun: #ffd23f; }
+  html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; }
+  body { background: var(--paper); color: var(--ink); font-family: Fraunces, serif; position: relative; }
+  /* a lyric sheet: faint ruled lines and a margin rule */
+  body::before { content: ''; position: absolute; inset: 0; background:
+    linear-gradient(90deg, transparent 0 34px, rgba(255, 95, 174, .35) 34px 36px, transparent 36px),
+    repeating-linear-gradient(180deg, transparent 0 41px, rgba(21, 18, 28, .07) 41px 42px); }
+
+  .left { position: absolute; left: 76px; top: 64px; width: 640px; }
+  .brand { display: flex; align-items: center; gap: 22px; }
+  .brand img { width: 104px; height: 104px; filter: drop-shadow(5px 5px 0 var(--ink)); }
+  h1 { margin: 0; position: relative; font: italic 900 78px/1 Anybody; font-stretch: 88%; letter-spacing: -.035em; }
+  h1 .sung { background: linear-gradient(transparent 52%, var(--lime) 52% 92%, transparent 92%); padding: 0 .04em; }
+  h1 .next { color: transparent; -webkit-text-stroke: 2.4px var(--ink); }
+  h1 .g { position: relative; }
+  /* the bouncing ball: hopped off "monde", about to land on "green" */
+  /* anchored to the g, so it lands right at any size */
+  h1 .ball { position: absolute; left: .16em; top: -.36em; width: .3em; height: .3em; border-radius: 50%; background: var(--lime); border: 3px solid var(--ink); }
+  h1 svg { position: absolute; left: -2.3em; top: -.62em; width: 2.5em; height: .8em; overflow: visible; }
+  .tag { margin: 26px 0 0; font: 400 31px/1.22 Fraunces; letter-spacing: -.01em; max-width: 600px; }
+  .tag em { font-style: italic; }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .chips span { font: 600 14px/1 'Geist Mono'; text-transform: uppercase; letter-spacing: .06em; padding: 10px 13px; border: 2.5px solid var(--ink);
+    border-radius: 999px; background: #fff; box-shadow: 3px 3px 0 var(--ink); }
+  .chips span:nth-child(1) { background: var(--lime); } .chips span:nth-child(3) { background: var(--sun); } .chips span:nth-child(5) { background: var(--pink); }
+
+  .shot { position: absolute; right: 60px; top: 48px; width: 430px; aspect-ratio: 16 / 9; border: 4px solid var(--ink); border-radius: 16px; overflow: hidden;
+    box-shadow: 12px 12px 0 var(--ink); rotate: 2.4deg; background: #222; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shot.back { right: 210px; top: 120px; width: 330px; rotate: -5deg; box-shadow: 9px 9px 0 var(--ink); }
+  .look { position: absolute; right: 110px; bottom: 26px; width: 380px; rotate: -2deg; filter: drop-shadow(6px 6px 0 rgba(21, 18, 28, .9)); }
+  .label { position: absolute; font: 600 13px/1 'Geist Mono'; text-transform: uppercase; letter-spacing: .08em; background: var(--ink); color: var(--paper);
+    padding: 8px 10px; border-radius: 6px; }
+
+  /* social preview: more room, so everything grows */
+  body.social .left { top: 120px; width: 660px; }
+  body.social .brand img { width: 128px; height: 128px; }
+  body.social h1 { font-size: 76px; }
+  body.social .tag { font-size: 32px; max-width: 600px; }
+  body.social .shot { width: 490px; top: 92px; right: 56px; }
+  body.social .look { width: 450px; bottom: 74px; right: 100px; }
+  body.social .foot { display: block; }
+  .foot { display: none; position: absolute; left: 76px; bottom: 54px; font: 500 18px/1 'Geist Mono'; letter-spacing: .04em; }
+  .foot b { background: var(--ink); color: var(--lime); padding: 6px 9px; border-radius: 6px; margin-right: 10px; }
+</style></head>
+<body>
+  <div class="shot"><img src="../docs/img/scenes/texts.jpg" alt=""></div>
+  <img class="look" src="../docs/img/looks/island.png" alt="">
+
+  <div class="left">
+    <div class="brand">
+      <img src="../docs/img/logo.png" alt="">
+      <h1><span class="sung">monde</span><span class="next"><span class="g"><svg viewBox="0 0 200 64" preserveAspectRatio="none"><path d="M8 60 Q96 -14 188 26" fill="none" stroke="#15121c" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 13" vector-effect="non-scaling-stroke"/></svg><i class="ball"></i>g</span>reen</span></h1>
+    </div>
+    <p class="tag">Synced lyrics that sing along on top of your screen, word by word, <em>on the beat.</em></p>
+    <div class="chips"><span>Spotify</span><span>YouTube</span><span>Windows 10 / 11</span><span>12 looks · 10 scenes</span></div>
+  </div>
+  <div class="foot"><b>FREE</b>open source · github.com/nirajkhetre/mondegreen</div>
+  <script>if (location.search.includes('social')) document.body.classList.add('social')</script>
+</body></html>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>mondegreen</title>
+  <defs>
+    <clipPath id="sung"><rect width="316" height="512"/></clipPath>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#221d2b"/><stop offset="1" stop-color="#110e16"/></linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#tile)"/>
+  <rect x="17.5" y="17.5" width="477" height="477" rx="114.5" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="3"/>
+  <!-- the m: two syllables; the first is sung (lit), the second is next -->
+  <path d="M136 384 V258 A60 60 0 0 1 256 258 V384 M256 258 A60 60 0 0 1 376 258 V384" fill="none" stroke="#f3eee4" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+  <path clip-path="url(#sung)" d="M136 384 V258 A60 60 0 0 1 256 258 V384 M256 258 A60 60 0 0 1 376 258 V384" fill="none" stroke="#c6ff3d" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- the bouncing ball, mid-hop from the first syllable to the next -->
+  <path d="M186 142 Q232 44 278 84" fill="none" stroke="#c6ff3d" stroke-opacity=".55" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 28"/>
+  <circle cx="316" cy="100" r="36" fill="#c6ff3d"/>
+</svg>

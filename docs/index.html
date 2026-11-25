@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mondegreen: Free Synced Lyrics Overlay for Spotify on Windows</title>
+<meta name="description" content="mondegreen is a free synced lyrics overlay for Windows 10 and 11. Word-by-word karaoke lyrics float on top of your screen for Spotify and YouTube, move with the beat, and turn into a full-screen lyrics visualizer. No login, no Premium.">
+<meta name="keywords" content="synced lyrics, lyrics overlay, Spotify lyrics on desktop, Spotify lyrics Windows, karaoke lyrics, floating lyrics, desktop lyrics, lyrics visualizer, word by word lyrics, YouTube lyrics, music visualizer Windows">
+<meta name="author" content="Niraj Khetre">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#c6ff3d">
+<link rel="canonical" href="https://nirajkhetre.github.io/mondegreen/">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/Anybody-Italic.ttf" as="font" type="font/ttf" crossorigin>
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mondegreen">
+<meta property="og:title" content="mondegreen: synced lyrics that sing along on top of your screen">
+<meta property="og:description" content="Free for Windows. Word-by-word lyrics for Spotify and YouTube that move with the beat, plus 10 full-screen listen scenes.">
+<meta property="og:url" content="https://nirajkhetre.github.io/mondegreen/">
+<meta property="og:image" content="https://nirajkhetre.github.io/mondegreen/img/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="mondegreen: a synced lyrics overlay for Spotify on Windows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="mondegreen: synced lyrics that sing along on top of your screen">
+<meta name="twitter:description" content="Free for Windows. Word-by-word lyrics for Spotify and YouTube that move with the beat.">
+<meta name="twitter:image" content="https://nirajkhetre.github.io/mondegreen/img/social.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://nirajkhetre.github.io/mondegreen/#app",
+      "name": "mondegreen",
+      "description": "A free synced lyrics overlay for Windows. Word-by-word lyrics for Spotify and YouTube float on top of your screen and move with the beat, with a full-screen lyrics visualizer mode.",
+      "applicationCategory": "MultimediaApplication",
+      "applicationSubCategory": "Lyrics overlay",
+      "operatingSystem": "Windows 10, Windows 11",
+      "softwareVersion": "0.4.0",
+      "url": "https://nirajkhetre.github.io/mondegreen/",
+      "downloadUrl": "https://github.com/nirajkhetre/mondegreen/releases/latest",
+      "image": "https://nirajkhetre.github.io/mondegreen/img/logo.png",
+      "screenshot": [
+        "https://nirajkhetre.github.io/mondegreen/img/scenes/texts.jpg",
+        "https://nirajkhetre.github.io/mondegreen/img/looks.png",
+        "https://nirajkhetre.github.io/mondegreen/img/settings.jpg"
+      ],
+      "featureList": [
+        "Word-by-word synced lyrics on top of every window",
+        "Works with Spotify and YouTube through Windows media controls, no login",
+        "Beat tracking from system audio, animations land on the beat",
+        "12 overlay looks and 10 full-screen listen scenes",
+        "Colours from each song's album art",
+        "Tap-to-sync and Bluetooth delay"
+      ],
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "author": { "@type": "Person", "name": "Niraj Khetre", "url": "https://github.com/nirajkhetre" },
+      "codeRepository": "https://github.com/nirajkhetre/mondegreen"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://nirajkhetre.github.io/mondegreen/#site",
+      "name": "mondegreen",
+      "url": "https://nirajkhetre.github.io/mondegreen/",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Do I need Spotify Premium or a login to see synced lyrics?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. mondegreen never talks to Spotify. It reads the song title, artist and position from the Windows media controls, so free Spotify works and there is nothing to sign in to." } },
+        { "@type": "Question", "name": "Does mondegreen work with YouTube, Apple Music or other players?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It follows any player that shows up in the Windows media flyout. It is built and tested with the Spotify desktop app and YouTube in the browser." } },
+        { "@type": "Question", "name": "How do I fix lyrics that are early or late?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Press Ctrl+Alt+T the moment a line starts. The lyrics snap to that line and the offset is remembered for the song. For Bluetooth headphones, set the Bluetooth delay once in settings." } },
+        { "@type": "Question", "name": "Is mondegreen free and safe?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free and open source under the MIT licence, with no account, ads or analytics. It only sends the artist, title and length of the song to look up lyrics and album art." } },
+        { "@type": "Question", "name": "Which Windows versions are supported?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Windows 10 and Windows 11, 64-bit. There is an installer and a portable exe that runs without installing." } }
+      ]
+    }
+  ]
+}
+</script>
+
+<style>
+  @font-face { font-family: Anybody; src: url(fonts/Anybody.ttf) format('truetype'); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+  @font-face { font-family: Anybody; src: url(fonts/Anybody-Italic.ttf) format('truetype'); font-style: italic; font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+  @font-face { font-family: Fraunces; src: url(fonts/Fraunces.ttf) format('truetype'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Geist Mono'; src: url(fonts/GeistMono.ttf) format('truetype'); font-weight: 100 900; font-display: swap; }
+
+  :root { --ink: #15121c; --paper: #f3eee4; --card: #fffdf8; --lime: #c6ff3d; --pink: #ff5fae; --blue: #6b93ff; --sun: #ffd23f; --muted: #4a4356;
+    --display: Anybody, 'Arial Black', sans-serif; --serif: Fraunces, Georgia, serif; --mono: 'Geist Mono', ui-monospace, Consolas, monospace; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 19px/1.55 var(--serif); -webkit-font-smoothing: antialiased;
+    background-image: linear-gradient(90deg, transparent 0 22px, rgba(255, 95, 174, .28) 22px 24px, transparent 24px),
+      repeating-linear-gradient(180deg, transparent 0 39px, rgba(21, 18, 28, .055) 39px 40px); }
+  a { color: inherit; }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { width: min(1160px, 100% - 64px); margin: 0 auto; }
+  /* grid children may shrink below their images' natural width */
+  .hero > *, .split > *, .scenes > *, .scene.big > *, .twocol > *, .band .wrap > *, .looks > *, .steps > *, .why > * { min-width: 0; }
+  table.keys { table-layout: fixed; } table.keys td:first-child { white-space: nowrap; }
+  .skip { position: absolute; left: -999px; } .skip:focus { left: 12px; top: 12px; z-index: 10; background: var(--lime); padding: 8px 12px; border: 2px solid var(--ink); }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+  /* the hand-drawn kit: ink outlines, hard shadows, a lime highlighter */
+  .hl { background: linear-gradient(transparent 56%, var(--lime) 56% 92%, transparent 92%); padding: 0 .06em; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; border: 3px solid var(--ink); border-radius: 14px; background: var(--card);
+    font: 700 17px/1 var(--display); font-stretch: 105%; text-decoration: none; box-shadow: 5px 5px 0 var(--ink); transition: translate .12s, box-shadow .12s; }
+  .btn:hover { translate: -2px -2px; box-shadow: 7px 7px 0 var(--ink); }
+  .btn:active { translate: 3px 3px; box-shadow: 2px 2px 0 var(--ink); }
+  .btn.go { background: var(--lime); }
+  .btn small { font: 500 12px/1 var(--mono); opacity: .7; }
+  .chip { display: inline-block; font: 600 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; padding: 8px 10px; border: 2px solid var(--ink);
+    border-radius: 999px; background: var(--card); box-shadow: 2px 2px 0 var(--ink); }
+  kbd { display: inline-block; min-width: 1.9em; padding: 3px 8px 4px; border: 2px solid var(--ink); border-bottom-width: 4px; border-radius: 8px; background: var(--card);
+    font: 600 14px/1.2 var(--mono); text-align: center; }
+  .frame { border: 3.5px solid var(--ink); border-radius: 18px; overflow: hidden; box-shadow: 10px 10px 0 var(--ink); background: var(--ink); }
+
+  /* header */
+  header.top { position: sticky; top: 0; z-index: 5; background: rgba(243, 238, 228, .92); backdrop-filter: blur(8px); border-bottom: 3px solid var(--ink); }
+  header.top .wrap { display: flex; align-items: center; gap: 22px; height: 70px; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font: italic 900 26px/1 var(--display); font-stretch: 92%; letter-spacing: -.02em; }
+  .logo img { width: 38px; height: 38px; }
+  nav { display: flex; gap: 20px; margin-left: auto; font: 600 14px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; }
+  nav a { text-decoration: none; padding: 6px 0; border-bottom: 3px solid transparent; } nav a:hover { border-color: var(--lime); }
+  header.top .btn { padding: 10px 14px; font-size: 15px; box-shadow: 3px 3px 0 var(--ink); }
+
+  /* hero */
+  .hero { padding: 64px 0 40px; display: grid; grid-template-columns: 1.02fr 1fr; gap: 56px; align-items: center; }
+  .eyebrow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  h1 { margin: 0; font: italic 900 clamp(40px, 4.6vw, 62px)/1 var(--display); font-stretch: 92%; letter-spacing: -.035em; }
+  .lede { font-size: 22px; margin: 22px 0 28px; max-width: 34em; color: #2a2433; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .ctas .note { font: 500 13px/1.4 var(--mono); color: var(--muted); width: 100%; margin-top: 4px; }
+  .hero-art { position: relative; }
+  .hero-art .frame { rotate: 1.8deg; }
+  .hero-art .island { position: absolute; left: -38px; bottom: -34px; width: 74%; rotate: -2.5deg; filter: drop-shadow(6px 6px 0 rgba(21, 18, 28, .85)); }
+
+  /* the karaoke line: every word lights on the beat as the ball lands on it */
+  .sing { margin: 34px 0 0; position: relative; padding: 46px 28px 26px; border: 3px solid var(--ink); border-radius: 18px; background: var(--ink); color: rgba(243, 238, 228, .38);
+    font: italic 800 clamp(24px, 3.4vw, 40px)/1.15 var(--display); font-stretch: 100%; letter-spacing: -.01em; box-shadow: 8px 8px 0 var(--lime); }
+  .sing .w { display: inline-block; transition: color .12s, translate .18s cubic-bezier(.3, 1.8, .5, 1); }
+  .sing .w.on { color: var(--lime); translate: 0 -4px; }
+  .sing .w.done { color: var(--paper); }
+  .sing .ball { position: absolute; top: 12px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 18px rgba(198, 255, 61, .6);
+    transition: translate .2s ease-out; }
+  .sing .ball.hop { animation: hop var(--beat, .54s) ease-in-out; }
+  @keyframes hop { 0%, 100% { margin-top: 0; } 50% { margin-top: -16px; } }
+  .sing .cap { position: absolute; right: 18px; top: 12px; font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(243, 238, 228, .55); font-style: normal; }
+
+  /* sections */
+  section { padding: 76px 0 20px; }
+  h2 { margin: 0 0 14px; font: italic 900 clamp(34px, 4.4vw, 54px)/1 var(--display); font-stretch: 92%; letter-spacing: -.03em; }
+  .kicker { font: 600 13px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .kicker::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--lime); border: 2px solid var(--ink); }
+  .intro { max-width: 40em; margin: 0 0 34px; font-size: 20px; }
+
+  .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 3px solid var(--ink); border-radius: 18px; background: var(--card); overflow: hidden; box-shadow: 8px 8px 0 var(--ink); }
+  .why div { padding: 26px 26px 28px; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); }
+  .why div:nth-child(3n) { border-right: 0; } .why div:nth-last-child(-n+3) { border-bottom: 0; }
+  .why b { display: block; font: 800 22px/1.15 var(--display); font-stretch: 100%; margin: 12px 0 8px; }
+  .why p { margin: 0; font-size: 17px; color: #2f2938; }
+  .why .n { font: 600 13px/1 var(--mono); display: inline-block; padding: 5px 8px; border-radius: 6px; background: var(--ink); color: var(--lime); }
+
+  .looks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .look { border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--card); box-shadow: 6px 6px 0 var(--ink); margin: 0; }
+  .look .stage { position: relative; height: 150px; display: grid; place-items: center; overflow: hidden; background: #111; }
+  .look .stage::before { content: ''; position: absolute; inset: -16px; background: var(--bg) center / cover; filter: blur(5px) brightness(.75); }
+  .look .stage img { position: relative; max-width: 92%; max-height: 80%; width: auto; object-fit: contain; }
+  .look figcaption { padding: 12px 16px 14px; border-top: 3px solid var(--ink); font-size: 16px; line-height: 1.35; }
+  .look figcaption b { display: block; font: 800 19px/1.1 var(--display); font-stretch: 100%; margin-bottom: 3px; }
+
+  .scenes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; }
+  .scene { margin: 0; }
+  .scene .frame { box-shadow: 7px 7px 0 var(--ink); border-radius: 14px; }
+  .scene figcaption { margin-top: 14px; font-size: 17px; line-height: 1.45; }
+  .scene figcaption b { font: 800 20px/1 var(--display); font-stretch: 100%; margin-right: 8px; }
+  .scene figcaption .chip { margin-left: 4px; vertical-align: 2px; font-size: 11px; padding: 5px 8px; box-shadow: none; }
+  .scene.big { grid-column: 1 / -1; display: grid; grid-template-columns: 1.6fr 1fr; gap: 30px; align-items: center; }
+  .scene.big figcaption { font-size: 19px; }
+  .scene.big figcaption b { display: block; font-size: 30px; margin-bottom: 10px; }
+
+  .split { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; }
+  ul.ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  ul.ticks li { padding-left: 34px; position: relative; }
+  ul.ticks li::before { content: ''; position: absolute; left: 0; top: 7px; width: 18px; height: 18px; border-radius: 50%; background: var(--lime); border: 2.5px solid var(--ink); }
+
+  table.keys { width: 100%; border-collapse: separate; border-spacing: 0; border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--card); box-shadow: 6px 6px 0 var(--ink); }
+  table.keys th, table.keys td { text-align: left; padding: 14px 18px; border-bottom: 2px solid rgba(21, 18, 28, .15); }
+  table.keys tr:last-child td { border-bottom: 0; }
+  table.keys th { font: 600 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; background: var(--ink); color: var(--paper); }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: s; }
+  .steps div { border: 3px solid var(--ink); border-radius: 16px; padding: 22px; background: var(--card); box-shadow: 5px 5px 0 var(--ink); position: relative; }
+  .steps div::before { counter-increment: s; content: counter(s); position: absolute; top: -18px; left: 18px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--lime); border: 3px solid var(--ink); font: 800 16px/1 var(--display); }
+  .steps b { display: block; font: 800 19px/1.15 var(--display); margin: 8px 0 6px; }
+  .steps p { margin: 0; font-size: 16px; }
+
+  .faq details { border: 3px solid var(--ink); border-radius: 14px; background: var(--card); margin-bottom: 14px; box-shadow: 4px 4px 0 var(--ink); }
+  .faq summary { cursor: pointer; padding: 18px 22px; font: 800 19px/1.25 var(--display); font-stretch: 100%; list-style: none; display: flex; justify-content: space-between; gap: 18px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; font: 700 24px/1 var(--mono); }
+  .faq details[open] summary::after { content: '−'; }
+  .faq details p { margin: 0; padding: 0 22px 20px; font-size: 18px; }
+
+  .band { margin-top: 80px; background: var(--ink); color: var(--paper); border-top: 3px solid var(--ink); }
+  .band .wrap { padding: 64px 0; display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; }
+  .band h2 { color: var(--paper); }
+  .band p { font-size: 20px; color: rgba(243, 238, 228, .8); }
+  .band .btn { box-shadow: 5px 5px 0 var(--lime); color: var(--ink); }
+  footer { background: var(--ink); color: rgba(243, 238, 228, .7); font: 500 14px/1.6 var(--mono); }
+  footer .wrap { padding: 26px 0 40px; display: flex; flex-wrap: wrap; gap: 18px 28px; border-top: 1px solid rgba(243, 238, 228, .15); }
+  footer a { text-decoration: none; } footer a:hover { color: var(--lime); }
+
+  @media (max-width: 960px) {
+    nav { display: none; }
+    .hero, .split, .band .wrap, .scene.big, .twocol { grid-template-columns: 1fr; }
+    .hero-art .island { left: -6px; bottom: -26px; }
+    .why, .looks { grid-template-columns: 1fr 1fr; }
+    .why div { border-right: 0 !important; border-bottom: 3px solid var(--ink) !important; }
+    .steps { grid-template-columns: 1fr 1fr; row-gap: 34px; }
+  }
+  @media (max-width: 620px) {
+    .wrap { width: calc(100% - 36px); }
+    .why, .looks, .scenes, .steps { grid-template-columns: 1fr; }
+    header.top .btn small { display: none; }
+    header.top .wrap { gap: 12px; }
+    .logo { font-size: 21px; } .logo img { width: 32px; height: 32px; }
+    body { background-image: repeating-linear-gradient(180deg, transparent 0 39px, rgba(21, 18, 28, .055) 39px 40px); }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .sing .ball { display: none; } .btn, .sing .w { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="mondegreen home"><img src="img/logo.svg" alt="" width="38" height="38">mondegreen</a>
+    <nav aria-label="Sections">
+      <a href="#looks">Looks</a><a href="#listen">Listen mode</a><a href="#settings">Settings</a><a href="#faq">FAQ</a>
+      <a href="https://github.com/nirajkhetre/mondegreen/wiki">Wiki</a><a href="https://github.com/nirajkhetre/mondegreen">GitHub</a>
+    </nav>
+    <a class="btn go" href="https://github.com/nirajkhetre/mondegreen/releases/latest">Download <small>Windows</small></a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap" id="top">
+    <div class="hero">
+      <div>
+        <div class="eyebrow"><span class="chip" style="background:var(--lime)">Free</span><span class="chip">Windows 10 / 11</span><span class="chip" style="background:var(--sun)">Spotify · YouTube</span><span class="chip">Open source</span></div>
+        <h1>Synced lyrics that <span class="hl">sing along</span> on top of your screen.</h1>
+        <p class="lede">mondegreen is a free lyrics overlay for Windows. Every word lights up the moment it's sung, everything moves on the beat of the song, and one shortcut turns it into a full-screen lyrics visualizer.</p>
+        <div class="ctas">
+          <a class="btn go" href="https://github.com/nirajkhetre/mondegreen/releases/latest">Download for Windows <small>installer · 0.4.0</small></a>
+          <a class="btn" href="https://github.com/nirajkhetre/mondegreen/releases/latest">Portable exe</a>
+          <p class="note">No account. No Spotify Premium. Works with whatever's playing in the Windows media controls.</p>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="frame"><img src="img/scenes/texts.jpg" width="1600" height="900" alt="Late Night Texts listen mode: a sketchbook drawing of a guy at his PC in headphones, the song's lyrics arriving as a chat on his monitor" fetchpriority="high"></div>
+        <img class="island" src="img/looks/island.png" width="1065" height="143" alt="The Island overlay look: a black notch showing the current lyric line with the sung words lit">
+      </div>
+    </div>
+
+    <div class="sing" id="sing" aria-label="Demo: words lighting up on the beat, like the overlay does"><span class="cap">112 bpm · demo</span><i class="ball" aria-hidden="true"></i></div>
+  </div>
+
+  <section id="why">
+    <div class="wrap">
+      <div class="kicker">Why mondegreen</div>
+      <h2>Never mishear a lyric again.</h2>
+      <p class="intro">A <em>mondegreen</em> is a misheard lyric, like <em>"'scuse me while I kiss this guy."</em> This app shows you the real words, exactly when they're sung, without getting in the way of what you're doing.</p>
+      <div class="why">
+        <div><span class="n">01</span><b>Synced to the word</b><p>Word-timed karaoke lyrics light up as they're sung, so you never lose your place in a fast verse.</p></div>
+        <div><span class="n">02</span><b>It feels the beat</b><p>A beat tracker listens to your speakers and locks onto the tempo. Lyrics land <em>on</em> the beat instead of reacting late.</p></div>
+        <div><span class="n">03</span><b>Out of your way</b><p>A click-through overlay above every window. It hides when the music stops and stays light on your CPU.</p></div>
+        <div><span class="n">04</span><b>No login, no Premium</b><p>It reads what's playing from Windows itself. No Spotify account, API key or subscription.</p></div>
+        <div><span class="n">05</span><b>Coloured by the cover</b><p>Every song paints the lyrics and scenes in its own album-art colours.</p></div>
+        <div><span class="n">06</span><b>Spotify and YouTube</b><p>And any player in the Windows media controls. Titles like <em>(Official Video)</em> get cleaned up for you.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="looks">
+    <div class="wrap">
+      <div class="kicker">The overlay</div>
+      <h2><span class="hl">12 looks</span> for your lyrics</h2>
+      <p class="intro">Pick one in settings, where each look plays as a live preview, or flip through them with <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>K</kbd>. Filter by vibe: main character, soft &amp; cute, artsy chaos, retro nerd, deep focus.</p>
+      <div class="looks" id="lookgrid"></div>
+    </div>
+  </section>
+
+  <section id="listen">
+    <div class="wrap">
+      <div class="kicker">Listen mode · <kbd style="font-size:12px;padding:2px 6px">Ctrl</kbd> <kbd style="font-size:12px;padding:2px 6px">Alt</kbd> <kbd style="font-size:12px;padding:2px 6px">F</kbd></div>
+      <h2>A full-screen lyrics visualizer, built from the song</h2>
+      <p class="intro">When the music is the only thing on, lyrics fill the screen inside a world made from the cover's colours. Every scene moves on the song's counted beats and bars, never on random motion, with real objects that react to the music.</p>
+      <div class="scenes" id="scenegrid"></div>
+    </div>
+  </section>
+
+  <section id="settings">
+    <div class="wrap split">
+      <div class="frame"><img src="img/settings.jpg" width="1402" height="953" loading="lazy" alt="The mondegreen settings window: live previews of every look, a mini monitor to place the lyrics, sync and colour controls"></div>
+      <div>
+        <div class="kicker">Settings</div>
+        <h2>Settings that aren't a config file</h2>
+        <ul class="ticks">
+          <li><b>Live previews</b> of every look, filtered by vibe.</li>
+          <li><b>Place it anywhere:</b> drag the bar on a little picture of your monitor, or drag the real lyrics and scroll to resize.</li>
+          <li><b>Size, beat punch</b> (from chill to unhinged) and colour from the album art or one you choose.</li>
+          <li><b>Tap to sync,</b> ±0.1 s nudges, remembered per song, plus a Bluetooth delay for wireless headphones.</li>
+          <li>Next line, song tag and the Sticker blob on or off; hide 5 s, 15 s or 1 min after a pause; start with Windows; 60 or 30 fps.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="keys">
+    <div class="wrap">
+      <div class="kicker">Shortcuts</div>
+      <h2>Everything is one shortcut away</h2>
+      <div class="twocol">
+        <table class="keys">
+          <thead><tr><th>Anywhere</th><th>Does</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>F</kbd></td><td>Listen mode, full screen</td></tr>
+            <tr><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>L</kbd></td><td>Hide or show the lyrics</td></tr>
+            <tr><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>K</kbd></td><td>Next look</td></tr>
+            <tr><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd></td><td>Tap sync, as a line starts</td></tr>
+            <tr><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>[</kbd> <kbd>]</kbd></td><td>Lyrics earlier / later</td></tr>
+            <tr><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>M</kbd></td><td>Place the lyrics by hand</td></tr>
+            <tr><td><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>O</kbd></td><td>Settings</td></tr>
+          </tbody>
+        </table>
+        <table class="keys">
+          <thead><tr><th>In listen mode</th><th>Does</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Space</kbd></td><td>Play / pause</td></tr>
+            <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next track</td></tr>
+            <tr><td><kbd>1</kbd>–<kbd>9</kbd> <kbd>0</kbd></td><td>Change scene</td></tr>
+            <tr><td><kbd>S</kbd></td><td>Next scene</td></tr>
+            <tr><td><kbd>L</kbd></td><td>Lyrics: lines / one big word / off</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Leave listen mode</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="kicker">How it works</div>
+      <h2>From the song to your screen</h2>
+      <p class="intro">Everything runs on your PC. The only things that leave it are the song's artist, title and length, to find lyrics and cover art.</p>
+      <div class="steps">
+        <div><b>Hears what's playing</b><p>Windows' media session gives the title, artist and the player's exact position, read by a tiny PowerShell script.</p></div>
+        <div><b>Finds the words</b><p>Word-timed lyrics from Kugou, line-synced lyrics from LRCLIB as a fallback, matched to the track's length and cached.</p></div>
+        <div><b>Feels the beat</b><p>An AudioWorklet turns system audio into an onset envelope, finds the tempo and phase-locks a beat grid to it.</p></div>
+        <div><b>Draws it</b><p>A capped 60 fps loop drives the overlay; listen mode runs one WebGL2 shader per scene. Everything stops when hidden.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <div class="wrap">
+      <div class="kicker">FAQ</div>
+      <h2>Questions, answered</h2>
+      <details><summary>Do I need Spotify Premium or a login to see synced lyrics?</summary><p>No. mondegreen never talks to Spotify. It reads the song title, artist and position from the Windows media controls, the same ones your keyboard's media keys use, so free Spotify works and there's nothing to sign in to.</p></details>
+      <details><summary>Does it work with YouTube, Apple Music, Tidal or VLC?</summary><p>If the player shows up in the Windows media flyout (the box that appears when you press a volume key), mondegreen can follow it. It's built and tested with the Spotify desktop app and YouTube in the browser.</p></details>
+      <details><summary>How do I fix lyrics that are early or late?</summary><p>Press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd> the moment you hear a line start. The lyrics snap to that line and the offset is remembered for the song. With Bluetooth headphones, set the Bluetooth delay in settings once.</p></details>
+      <details><summary>Why are there no lyrics for some songs?</summary><p>Lyrics come from Kugou and LRCLIB and must match the song's length within a few seconds, so a live version never gets studio timing. Very new, rare or instrumental tracks may have none; the overlay says so and steps aside, and listen mode keeps playing.</p></details>
+      <details><summary>Windows says "Windows protected your PC". Is it safe?</summary><p>The app isn't code-signed yet, so SmartScreen warns the first time. Click <b>More info → Run anyway</b>. The whole source is on GitHub under the MIT licence, and you can build the exe yourself.</p></details>
+      <details><summary>Will it slow down my PC or games?</summary><p>The overlay is capped at 60 fps (or 30), costs roughly half of one CPU core while animating and almost nothing when hidden. Press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>L</kbd> to hide it.</p></details>
+      <details><summary>What data does it send?</summary><p>Only the playing song's artist, title and length, to Kugou and LRCLIB for lyrics and to the iTunes Search API for album art. The audio used for beat detection is analysed on your PC and never recorded or sent. There's no account, analytics or ads.</p></details>
+    </div>
+  </section>
+
+  <div class="band" id="download">
+    <div class="wrap">
+      <div>
+        <h2>Sing along. Get it right this time.</h2>
+        <p>Free for Windows 10 and 11. Install it, or run the portable exe from anywhere. Play a song and the lyrics show up.</p>
+      </div>
+      <div class="ctas">
+        <a class="btn go" href="https://github.com/nirajkhetre/mondegreen/releases/latest">Download for Windows <small>0.4.0</small></a>
+        <a class="btn" href="https://github.com/nirajkhetre/mondegreen">Source on GitHub</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>mondegreen · MIT licence · © 2026 Niraj Khetre</span>
+    <a href="https://github.com/nirajkhetre/mondegreen">GitHub</a>
+    <a href="https://github.com/nirajkhetre/mondegreen/wiki">Wiki</a>
+    <a href="https://github.com/nirajkhetre/mondegreen/releases">Releases</a>
+    <a href="https://github.com/nirajkhetre/mondegreen/issues">Report a bug</a>
+    <span>Lyrics: Kugou, LRCLIB · Art: iTunes Search API</span>
+  </div>
+</footer>
+
+<script>
+  // the looks and scenes, from one list each, so the page stays short to edit
+  const LOOKS = [
+    ['sticker', 'Sticker Singer', 'A headphone blob sings along; words pump on the kick.', 'lounge', 1352, 232],
+    ['island', 'Island', 'A black notch that stretches to fit every line. The album art spins.', 'aurora', 1065, 143],
+    ['poster', 'Poster Slam', 'Kinetic type: each word slams onto its own sticker the instant it’s sung.', 'mono', 1139, 252],
+    ['wave', 'Wave Riders', 'Letters surf a wave that rolls once per beat, with a spectrum underneath.', 'cosmos', 1304, 301],
+    ['gravity', 'Gravity', 'Words drop from the sky as they’re sung, bounce, and hop on every beat.', 'rooftop', 1314, 385],
+    ['zine', 'Zine', 'A ransom-note collage: every letter cut from a different magazine.', 'halo', 1330, 232],
+    ['flap', 'Split-Flap', 'A departures board. Every tile spins through letters, then lands.', 'drive', 1384, 234],
+    ['thread', 'Text Thread', 'The song texts you, one bubble per line, with typing dots between.', 'texts', 881, 293],
+    ['label', 'Label Maker', 'Each word punched onto its own strip of tape as it’s sung.', 'lounge', 219, 138],
+    ['neon', 'Neon Sign', 'Dark glass tubes that flicker on the moment they’re sung.', 'rave', 1062, 212],
+    ['silk', 'Silk', 'A soft light sweeps through each word. Calm, for deep focus.', 'aurora', 1198, 187],
+    ['terminal', 'Terminal', 'Typed out at the singer’s pace, cursor blinking on the beat.', 'arena', 916, 211],
+  ]
+  const SCENES = [
+    ['texts', 'Late Night Texts', 'cozy, chatty', 'A sketchbook drawing in ink and watercolour. A guy sits still at his PC in headphones while the song texts him: its lines arrive after a "typing…" bubble, his replies get typed and sent. Sound lines leave his headphones on the beat and the speaker pulses on the kick.'],
+    ['aurora', 'Aurora', 'any mood', 'The cover’s colours flow like liquid at the song’s tempo and swell on every kick, with a progress ring, BPM, beat dots and a live spectrum.'],
+    ['drive', 'Midnight Drive', 'retro romantics', 'Synthwave. The sun’s stripes step down each beat and the grid rolls a line per beat; a cassette winds and a speedometer reads the BPM.'],
+    ['rave', 'Rave', 'party people', 'Lasers jump on every beat and change colour each bar. LED strips chase, the crowd throws hands up, one giant word at a time.'],
+    ['lounge', 'Vinyl Lounge', 'cozy, lo-fi', 'A turntable spins your cover as the label, the lamp breathes on the beat, VU meters for bass and highs.'],
+    ['cosmos', 'Cosmos', 'dreamers', 'Warp speed through a nebula in the cover’s colours; each kick punches you forward past your cover as a ringed planet.'],
+    ['mono', 'Mono', 'minimal, daytime', 'A Swiss poster on warm paper. One bold circle moves every bar; big condensed type.'],
+    ['halo', 'Halo', 'minimal, late night', 'An eclipse whose corona glows in the cover’s colours; a ring leaves it on every beat.'],
+    ['rooftop', 'Rooftop', 'night owls, rainy days', 'A rainy skyline. Windows switch in time, beacons blink on the beat, a cat’s tail swishes.'],
+    ['arena', 'Arena', 'big choruses', 'Spotlights swing every two beats, the giant word fills an LED screen, phone lights go up in the loud parts.'],
+  ]
+  const el = (tag, cls, html) => Object.assign(document.createElement(tag), { className: cls, innerHTML: html || '' })
+  const lookgrid = document.getElementById('lookgrid')
+  for (const [k, name, about, bg, w, h] of LOOKS) {
+    const f = el('figure', 'look', `<div class="stage" style="--bg:url(img/scenes/${bg}.jpg)"><img loading="lazy" width="${w}" height="${h}"></div><figcaption><b></b><span></span></figcaption>`)
+    const img = f.querySelector('img'); img.src = `img/looks/${k}.png`; img.alt = `The ${name} lyrics overlay look`
+    f.querySelector('b').textContent = name; f.querySelector('span').textContent = about
+    lookgrid.append(f)
+  }
+  const scenegrid = document.getElementById('scenegrid')
+  SCENES.forEach(([k, name, who, about], i) => {
+    const f = el('figure', 'scene' + (i ? '' : ' big'), `<div class="frame"><img loading="lazy" width="1600" height="900"></div><figcaption><b></b><span class="chip"></span><br><span class="t"></span></figcaption>`)
+    const img = f.querySelector('img'); img.src = `img/scenes/${k}.jpg`; img.alt = `${name} listen mode scene: ${about}`
+    f.querySelector('b').textContent = name; f.querySelector('.chip').textContent = who; f.querySelector('.t').textContent = about
+    scenegrid.append(f)
+  })
+
+  // the karaoke line: words light up on the beat as the ball lands on each one
+  const sing = document.getElementById('sing'), ball = sing.querySelector('.ball')
+  const LINES = ['I used to hum the parts I never knew', 'now every word comes floating into view', 'turn it up and let the chorus pull me through']
+  const BEAT = 60 / 112 * 1000
+  sing.style.setProperty('--beat', `${BEAT / 1000}s`)
+  let words = [], li = 0, wi = 0
+  function line() {
+    sing.querySelectorAll('.w, br').forEach(n => n.remove())
+    words = LINES[li % LINES.length].split(' ').map(t => { const s = el('span', 'w'); s.textContent = t; sing.append(s, ' '); return s })
+    wi = 0
+  }
+  function step() {
+    if (wi >= words.length) { li++; line() }
+    words.forEach((w, i) => { w.classList.toggle('on', i === wi); w.classList.toggle('done', i < wi) })
+    const w = words[wi], r = w.getBoundingClientRect(), box = sing.getBoundingClientRect()
+    ball.style.translate = `${r.left - box.left + r.width / 2 - 10}px ${r.top - box.top - 34}px`
+    ball.classList.remove('hop'); void ball.offsetWidth; ball.classList.add('hop')
+    wi++
+  }
+  line()
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) words.forEach(w => w.classList.add('done'))
+  else setInterval(step, BEAT)
+</script>
+</body>
+</html>

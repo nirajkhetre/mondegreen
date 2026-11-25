@@ -1,0 +1,88 @@
+{
+  "name": "mondegreen",
+  "productName": "mondegreen",
+  "version": "0.4.0",
+  "description": "Synced lyrics overlay for Windows: word-by-word lyrics on top of your screen for Spotify and YouTube, moving with the beat, plus a full-screen listen mode.",
+  "keywords": [
+    "lyrics",
+    "synced-lyrics",
+    "lyrics-overlay",
+    "spotify",
+    "karaoke",
+    "windows",
+    "electron",
+    "beat-detection",
+    "music-visualizer"
+  ],
+  "homepage": "https://nirajkhetre.github.io/mondegreen/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nirajkhetre/mondegreen.git"
+  },
+  "bugs": "https://github.com/nirajkhetre/mondegreen/issues",
+  "author": "Niraj Khetre",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/check.js",
+    "art": "electron tools/render.js",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "45.3.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.nirajkhetre.mondegreen",
+    "productName": "mondegreen",
+    "copyright": "Copyright © 2026 Niraj Khetre",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "*.js",
+      "*.html",
+      "*.css",
+      "*.ps1",
+      "icon.png",
+      "fonts/**",
+      "!tools/**",
+      "!test/**"
+    ],
+    "asarUnpack": [
+      "*.ps1"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "mondegreen",
+      "runAfterFinish": true,
+      "artifactName": "mondegreen-setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "mondegreen-portable-${version}.${ext}"
+    }
+  }
+}

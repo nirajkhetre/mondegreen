@@ -1,0 +1,260 @@
+/* Seven looks over one stage. Live values come in as CSS variables on .mg:
+   --kick (0..1, spikes on each beat), --phase (0..1 through the beat), --energy, --vocal, --punch (setting),
+   and per word --p (0..1 through the word while it's sung). Words get .sung once started and .on while live. */
+@font-face { font-family: Anybody; src: url(fonts/Anybody.ttf); font-weight: 100 900; font-stretch: 50% 150%; }
+@font-face { font-family: 'Geist Mono'; src: url(fonts/GeistMono.ttf); font-weight: 100 900; }
+@font-face { font-family: Anybody; src: url(fonts/Anybody-Italic.ttf); font-style: italic; font-weight: 100 900; font-stretch: 50% 150%; }
+@font-face { font-family: Fraunces; src: url(fonts/Fraunces.ttf); font-weight: 100 900; }
+@font-face { font-family: Fraunces; src: url(fonts/Fraunces-Italic.ttf); font-style: italic; font-weight: 100 900; }
+
+.mg { --accent: #c6ff3d; --ink: #121016; --kick: 0; --phase: 0; --energy: 0; --vocal: 0; --punch: .7; --lw: 300px;
+  position: absolute; inset: 0; display: flex; gap: 14px; padding: 18px 24px; box-sizing: border-box; overflow: hidden;
+  font-family: Anybody, sans-serif; color: #fff; pointer-events: none; }
+.mg.v-top { align-items: flex-start } .mg.v-mid { align-items: center } .mg.v-bottom { align-items: flex-end }
+.mg.h-left { justify-content: flex-start } .mg.h-center { justify-content: center } .mg.h-right { justify-content: flex-end }
+.mg.h-left .words { text-align: left } .mg.h-center .words { text-align: center } .mg.h-right .words { text-align: right }
+.mg .words { position: relative; min-width: 0; max-width: 100%; transition: opacity .5s; }
+.mg.paused .words { opacity: .38 }
+.mg .singer, .mg .art, .mg .bars, .mg .prev, .mg.no-next .next, .mg.no-tag .tag { display: none }
+.mg .lines { position: relative }
+.mg .w, .mg .c { display: inline-block; position: relative; white-space: pre }
+.mg .w { --p: 0; --in: 1; --age: 0; --hop: 0; --flick: 1 } .mg .w.sung { --p: 1; --age: 1 }
+.mg .line.out { position: absolute; left: 0; right: 0; top: 0; animation: mg-out .28s ease-in forwards; }
+@keyframes mg-out { to { opacity: 0; translate: 0 -55%; scale: .92; filter: blur(2px); } }
+.mg .measure { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; width: max-content; }
+.mg .next { min-height: 1.2em; }
+.mg .next .nl { display: inline } .mg .next .nl + .nl { display: none } /* one line ahead unless a look wants two */
+.mg .prev .pl { display: block }
+.mg .prev .pl:nth-last-child(n+4) { display: none } /* three lines of history unless a look wants more */
+.mg .dot { display: inline-block; width: 16px; height: 16px; margin: 12px 7px; border-radius: 50%; background: var(--accent);
+  border: 3px solid var(--ink); }
+.mg .dot.hop { translate: 0 calc(-16px * var(--kick) * var(--punch)); }
+.mg .tag { position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; padding: 5px 13px 6px; white-space: nowrap;
+  background: var(--accent); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; box-shadow: 4px 4px 0 var(--ink);
+  font-size: 15px; font-weight: 800; font-stretch: 118%; text-align: left; transform-origin: 0 100%;
+  transition: scale .5s cubic-bezier(.3, 1.6, .5, 1), opacity .3s; }
+.mg.h-center .tag { left: 50%; translate: -50% 0; transform-origin: 50% 100% }
+.mg.h-right .tag { left: auto; right: 0; transform-origin: 100% 100% }
+.mg.v-top .tag { bottom: auto; top: 100%; margin: 8px 0 0; }
+.mg .tag.hide { scale: .2; opacity: 0; }
+
+/* ── Sticker Singer: a headphone blob sings; sticker type pops in, lit words pump on the kick ── */
+.mg[data-style=sticker]:not(.no-singer) .singer { display: block; flex: none; width: 124px; height: 134px; overflow: visible; }
+.mg[data-style=sticker] .singer .ink { fill: var(--ink) }
+.mg[data-style=sticker] .singer .outline { stroke: var(--ink); stroke-width: 4 }
+.mg[data-style=sticker] .singer .acc { fill: var(--accent); stroke: var(--ink); stroke-width: 4 }
+.mg[data-style=sticker] .singer .cheek { fill: var(--accent); opacity: .65 }
+.mg[data-style=sticker] .singer .aura-stop { stop-color: var(--accent) }
+.mg[data-style=sticker] .singer .aura { opacity: calc(.25 + .6 * var(--kick) * var(--energy)) }
+.mg[data-style=sticker] .singer .band-ink { fill: none; stroke: var(--ink); stroke-width: 11; stroke-linecap: round }
+.mg[data-style=sticker] .singer .band { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round }
+.mg[data-style=sticker] .singer .arcs path { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round }
+.mg .ring { fill: none; stroke: var(--accent); stroke-width: 5; }
+.mg[data-style=sticker] .words { padding-bottom: 8px }
+.mg[data-style=sticker] .line, .mg[data-style=sticker] .next { paint-order: stroke fill; }
+.mg[data-style=sticker] .line { font-size: 46px; font-weight: 800; line-height: 1.14; word-spacing: .12em; letter-spacing: .01em;
+  -webkit-text-stroke: 7px var(--ink); text-shadow: 4px 5px 0 var(--ink); translate: 0 calc(-3px * var(--kick) * var(--punch)); }
+.mg[data-style=sticker] .w { transform-origin: 50% 85%; translate: 0 calc(var(--hop) * -9px); opacity: min(1, var(--in) * 2);
+  transform: translateY(calc((1 - var(--in)) * 30px)) scale(calc(.4 + .6 * var(--in))) rotate(calc((1 - var(--in)) * -12deg)); }
+.mg[data-style=sticker] .w.sung { color: var(--accent); }
+.mg[data-style=sticker] .w.on { translate: 0 calc(var(--hop, 0) * -9px - 8px * var(--kick) * var(--punch));
+  scale: calc(1 + .2 * var(--kick) * var(--punch)) calc(1 + .14 * var(--kick) * var(--punch)); rotate: calc(3deg * var(--kick) * var(--punch)); }
+.mg[data-style=sticker] .next { margin-top: 8px; font-size: 21px; font-weight: 700; font-stretch: 112%; word-spacing: .2em;
+  -webkit-text-stroke: 4px var(--ink); opacity: .92; }
+.mg[data-style=sticker] .next:not(:empty)::before { content: 'next'; margin-right: 10px; padding: 1px 8px 2px; border-radius: 6px;
+  background: var(--ink); color: var(--accent); -webkit-text-stroke: 0; font-size: 13px; font-weight: 800; font-stretch: 130%;
+  letter-spacing: .06em; vertical-align: 3px; text-transform: uppercase; }
+
+/* ── Island: a black notch that stretches to fit each line; album art spins, tiny EQ bars bounce ── */
+.mg[data-style=island] .words { background: #0a0a0f; border-radius: 30px; padding: 12px 78px 13px 64px; min-height: 50px; box-sizing: border-box;
+  width: calc(var(--lw) + 142px); max-width: 100%; box-shadow: 0 12px 34px rgba(0, 0, 0, .38), inset 0 0 0 1px rgba(255, 255, 255, .07);
+  transition: width .6s cubic-bezier(.3, 1.3, .5, 1), opacity .5s; scale: calc(1 + .014 * var(--kick) * var(--punch)); text-align: left !important; }
+.mg[data-style=island] .art { display: block; position: absolute; left: 12px; top: 13px; width: 40px; height: 40px; border-radius: 50%;
+  object-fit: cover; background: radial-gradient(circle, #0a0a0f 18%, var(--accent) 20% 40%, #222 42%);
+  rotate: calc(var(--spin, 0) * 1turn); box-shadow: 0 0 0 2px #0a0a0f, 0 0 0 3px rgba(255, 255, 255, .14); }
+.mg[data-style=island] .bars { display: flex; position: absolute; right: 22px; top: 18px; height: 26px; gap: 3px; align-items: center; }
+.mg[data-style=island] .bars i:nth-child(n+6) { display: none }
+.mg[data-style=island] .bars i { width: 4px; border-radius: 2px; background: var(--accent); height: calc(4px + 20px * var(--b, 0)); }
+.mg[data-style=island] .lines { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg[data-style=island] .line { font-size: 26px; font-weight: 650; font-stretch: 104%; line-height: 1.3; color: rgba(255, 255, 255, .34); white-space: nowrap; }
+.mg[data-style=island] .w { opacity: min(1, var(--in) * 1.6); translate: 0 calc((1 - var(--in)) * 7px); }
+.mg[data-style=island] .w.sung { color: #fff }
+.mg[data-style=island] .w.on { color: var(--accent); text-shadow: 0 0 16px color-mix(in srgb, var(--accent) 70%, transparent); }
+.mg[data-style=island] .line.out { animation: is-out .25s ease forwards }
+@keyframes is-out { to { opacity: 0; filter: blur(4px) } }
+.mg[data-style=island] .next { font-size: 13px; font-weight: 600; font-stretch: 110%; color: rgba(255, 255, 255, .34); margin-top: 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 0 }
+.mg[data-style=island] .tag { background: #0a0a0f; color: #fff; border: 0; box-shadow: none; font-size: 13px; font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.mg[data-style=island] .dot { width: 9px; height: 9px; border: 0; margin: 9px 4px 7px }
+
+/* ── Neon Sign: thin tubes, dark until sung, then they flicker on and surge with every kick ── */
+.mg[data-style=neon] .words { padding: 16px 34px 18px; border-radius: 22px; background: rgba(9, 7, 19, .86)
+  radial-gradient(120% 140% at 50% 120%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .06), 0 14px 40px rgba(0, 0, 0, .35); }
+.mg[data-style=neon] .lines { filter: brightness(calc(1 + .55 * var(--kick) * var(--punch))); will-change: filter; }
+.mg[data-style=neon] .line { font-size: 56px; font-weight: 330; font-stretch: 76%; letter-spacing: .03em; line-height: 1.08;
+  color: rgba(255, 255, 255, .1); -webkit-text-stroke: 1.2px rgba(255, 255, 255, .3); }
+.mg[data-style=neon] .w.sung { color: #fff7fb; -webkit-text-stroke: 0;
+  text-shadow: 0 0 2px #fff, 0 0 9px var(--accent), 0 0 20px var(--accent), 0 0 42px var(--accent); opacity: var(--flick); }
+.mg[data-style=neon] .w.on { scale: calc(1 + .05 * var(--kick) * var(--punch)) }
+.mg[data-style=neon] .line.out { animation: ne-out .3s ease-in forwards }
+@keyframes ne-out { 30% { opacity: .2 } 45% { opacity: .5 } to { opacity: 0; translate: 0 -40% } }
+.mg[data-style=neon] .next { font-size: 20px; font-weight: 300; font-stretch: 80%; letter-spacing: .04em; color: rgba(255, 255, 255, .45); margin-top: 6px }
+.mg[data-style=neon] .dot { border: 0; background: #fff; box-shadow: 0 0 8px var(--accent), 0 0 22px var(--accent); width: 12px; height: 12px }
+.mg[data-style=neon] .tag { background: transparent; color: #fff; border: 1.5px solid var(--accent); box-shadow: 0 0 12px var(--accent), inset 0 0 8px var(--accent);
+  font-weight: 400; font-stretch: 85%; letter-spacing: .05em; }
+
+/* ── Poster Slam: kinetic type, each word slams onto its own sticker the instant it's sung ── */
+/* the block is centred at the full line's width and fills left to right, so words land next to each other */
+.mg[data-style=poster] .lines { width: min(calc(var(--lw) * 1.3), 100%); margin: 0 auto; text-align: left; }
+.mg.h-left[data-style=poster] .lines { margin-left: 0 } .mg.h-right[data-style=poster] .lines { margin-right: 0 }
+.mg[data-style=poster] .line { font-size: 60px; font-weight: 900; line-height: 1.12; text-transform: uppercase; letter-spacing: -.01em; }
+.mg[data-style=poster] .w { visibility: hidden; padding: 0 .14em .02em; margin: 0 .02em .08em; border: 4px solid var(--ink); border-radius: 6px;
+  box-shadow: 5px 6px 0 var(--ink); background: #fff; color: var(--ink); font-stretch: var(--ws); rotate: var(--rot); }
+.mg[data-style=poster] .w:nth-of-type(3n+1) { background: var(--accent) }
+.mg[data-style=poster] .w:nth-of-type(3n+2) { background: var(--ink); color: #fff; box-shadow: 5px 6px 0 var(--accent) }
+.mg[data-style=poster] .w.sung { visibility: visible; opacity: min(1, var(--age) * 3);
+  transform: scale(calc(1 + 1.3 * (1 - var(--age)))) rotate(calc(var(--rot) * -3 * (1 - var(--age)))); }
+.mg[data-style=poster] .w.on { translate: calc(3px * var(--kick) * var(--punch)) calc(-4px * var(--kick) * var(--punch));
+  scale: calc(1 + .08 * var(--kick) * var(--punch)); }
+.mg[data-style=poster] .line.out { animation: po-out .4s cubic-bezier(.5, 0, .9, .4) forwards }
+@keyframes po-out { to { translate: 0 60px; rotate: 4deg; opacity: 0 } }
+.mg[data-style=poster] .next { display: none }
+
+/* ── Silk: soft karaoke wipe, white light sweeping through each word; easy on the eyes while you work ── */
+/* a soft dark haze behind, like film subtitles, so white text holds up on white pages */
+.mg[data-style=silk] .words { padding: 14px 40px 18px; background: radial-gradient(closest-side, rgba(10, 8, 16, .5), rgba(10, 8, 16, .28) 55%, transparent); }
+.mg[data-style=silk] .line { font-size: 42px; font-weight: 620; font-stretch: 96%; line-height: 1.2; letter-spacing: -.005em; }
+.mg[data-style=silk] .w { color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(90deg, #fff calc(var(--p) * 110% - 14%), var(--accent) calc(var(--p) * 110% - 4%), rgba(255, 255, 255, .34) calc(var(--p) * 110% + 6%));
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55)) drop-shadow(0 3px 14px rgba(0, 0, 0, .55));
+  opacity: var(--in); translate: 0 calc((1 - var(--in)) * 12px - var(--age) * 2px); }
+.mg[data-style=silk] .w.on { scale: calc(1 + .025 * var(--kick) * var(--punch)) }
+.mg[data-style=silk] .line.out { animation: si-out .4s ease forwards }
+@keyframes si-out { to { opacity: 0; translate: 0 -60%; filter: blur(4px) } }
+.mg[data-style=silk] .next { font-size: 21px; font-weight: 500; color: rgba(255, 255, 255, .62); margin-top: 6px; text-shadow: 0 1px 2px rgba(0, 0, 0, .6), 0 2px 12px rgba(0, 0, 0, .6) }
+.mg[data-style=silk] .dot { background: #fff; border: 0; width: 10px; height: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .5) }
+.mg[data-style=silk] .tag { background: rgba(14, 12, 20, .62); color: #fff; border: 0; box-shadow: none; font-weight: 600; backdrop-filter: blur(6px) }
+
+/* ── Terminal: typed out at the singer's pace, cursor blinking on the beat; for the coders ── */
+.mg[data-style=terminal] .words { font-family: 'Geist Mono', monospace; text-align: left !important; min-width: min(560px, 100%); max-width: 860px;
+  background: rgba(8, 10, 9, .88) repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 3px);
+  border: 2px solid var(--accent); border-radius: 10px; box-shadow: 6px 7px 0 var(--ink); padding: 36px 20px 16px; overflow: hidden; }
+.mg[data-style=terminal] .words::before { content: attr(data-title); position: absolute; left: 0; right: 0; top: 0; padding: 4px 12px 5px;
+  background: var(--accent); color: var(--ink); font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg[data-style=terminal] .prev { display: block; font-size: 15px; line-height: 1.5; color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.mg[data-style=terminal] .prev .pl:nth-last-child(n+3) { display: none }
+.mg[data-style=terminal] .prev .pl:first-child:not(:last-child) { opacity: .6 }
+.mg[data-style=terminal] .line { font-size: 23px; font-weight: 520; line-height: 1.45; color: var(--accent); text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent); }
+.mg[data-style=terminal] .line:not(.dots)::before { content: '$ '; opacity: .55 }
+.mg[data-style=terminal] .c { opacity: clamp(0, (var(--p) * var(--n) - var(--j)) * 3, 1) }
+.mg[data-style=terminal] .w.on::after, .mg[data-style=terminal] .dots::after { content: ''; display: inline-block; width: .58em; height: 1.05em;
+  vertical-align: -.17em; margin-left: 3px; background: var(--accent); opacity: calc(1 - var(--phase)); }
+.mg[data-style=terminal] .line.out { animation: none; display: none }
+.mg[data-style=terminal] .dot { display: none }
+.mg[data-style=terminal] .next, .mg[data-style=terminal] .tag { display: none }
+
+/* ── Wave Riders: every letter surfs a wave that rolls once per beat; a spectrum bounces underneath ── */
+.mg[data-style=wave] .line { font-size: 48px; font-weight: 820; font-stretch: 114%; line-height: 1.3; word-spacing: .1em;
+  paint-order: stroke fill; -webkit-text-stroke: 6px var(--ink); color: rgba(255, 255, 255, .92); text-shadow: 3px 4px 0 var(--ink); }
+.mg[data-style=wave] .c { translate: 0 calc(sin((var(--phase) + var(--k) * .05) * 1turn) * (3px + 13px * var(--energy)) * var(--punch)); }
+.mg[data-style=wave] .w { opacity: min(1, var(--in) * 2); translate: 0 calc((1 - var(--in)) * 40px) }
+.mg[data-style=wave] .w.sung { color: var(--accent) }
+.mg[data-style=wave] .w.on .c { scale: calc(1 + .22 * var(--kick) * var(--punch)) }
+.mg[data-style=wave] .bars { display: flex; gap: 5px; height: 40px; align-items: flex-end; margin-top: 8px; }
+.mg.h-center[data-style=wave] .bars { justify-content: center } .mg.h-right[data-style=wave] .bars { justify-content: flex-end }
+.mg[data-style=wave] .bars i { flex: 0 0 10px; border-radius: 6px 6px 2px 2px; background: var(--accent); border: 2.5px solid var(--ink);
+  box-sizing: border-box; height: calc(8px + 30px * var(--b, 0)); }
+.mg[data-style=wave] .next { font-size: 20px; font-weight: 700; color: rgba(255, 255, 255, .85); paint-order: stroke fill; -webkit-text-stroke: 4px var(--ink); margin-top: 4px }
+
+/* ── Split-Flap: a departures board; every tile spins through letters before it lands ── */
+.mg[data-style=flap] .words { padding: 16px 18px 14px; background: #0e0e11; border-radius: 12px; border: 3px solid #000;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, .55), inset 0 0 0 2px #24242a; }
+.mg[data-style=flap] .line { font-family: 'Geist Mono', monospace; font-size: 30px; font-weight: 700; text-transform: uppercase; line-height: 1; word-spacing: .3em; }
+.mg[data-style=flap] .c { width: .8em; height: 1.4em; margin: 0 2px 6px 0; line-height: 1.4em; text-align: center; border-radius: 5px; color: #efe7d2;
+  background: linear-gradient(180deg, #2c2b31 0 48%, #08080a 48% 52%, #212026 52% 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 0 #000; }
+.mg[data-style=flap] .c.flip { scale: 1 .8; filter: brightness(1.35); }
+.mg[data-style=flap] .w.sung .c { color: var(--accent) }
+.mg[data-style=flap] .w.on .c { translate: 0 calc(-3px * var(--kick) * var(--punch)) }
+.mg[data-style=flap] .line.out { display: none }
+.mg[data-style=flap] .next { font-family: 'Geist Mono', monospace; font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #8e8a7f; margin-top: 4px; }
+.mg[data-style=flap] .next:not(:empty)::before { content: 'next  '; color: var(--accent); }
+.mg[data-style=flap] .tag { background: var(--accent); color: #111; border: 0; border-radius: 4px; box-shadow: none; font: 700 12px 'Geist Mono', monospace;
+  text-transform: uppercase; letter-spacing: .1em; padding: 5px 10px; }
+.mg[data-style=flap] .dot { width: 24px; height: 34px; border-radius: 5px; border: 0; margin: 0 2px 6px 0; background: linear-gradient(180deg, #2c2b31 0 48%, #08080a 48% 52%, #212026 52%); }
+.mg[data-style=flap] .dot.hop { background: linear-gradient(180deg, var(--accent) 0 48%, #08080a 48% 52%, var(--accent) 52%); translate: none; }
+
+/* ── Zine: a ransom-note collage; every letter cut from a different magazine, slapped on as it's sung ── */
+.mg[data-style=zine] .lines { width: min(calc(var(--lw) * 1.7), 100%); margin: 0 auto; text-align: left; }
+.mg.h-left[data-style=zine] .lines { margin-left: 0 } .mg.h-right[data-style=zine] .lines { margin-right: 0 }
+.mg[data-style=zine] .line { font-size: 46px; line-height: 1.38; word-spacing: .3em; }
+.mg[data-style=zine] .c { padding: 0 .08em; margin: 0 1px; color: var(--ink); background: color-mix(in oklab, var(--accent) calc(var(--r2) * 100%), #f6f0e2);
+  font-weight: calc(380 + var(--r3) * 520); font-stretch: calc(62% + var(--r1) * 76%); box-shadow: 2px 3px 0 rgba(0, 0, 0, .5);
+  rotate: calc((var(--r1) - .5) * 16deg + (var(--r2) - .5) * 14deg * var(--kick) * var(--punch)); translate: 0 calc((var(--r3) - .5) * 9px);
+  opacity: clamp(0, (var(--p) * var(--n) - var(--j)) * 3, 1); scale: calc(1 + .8 * (1 - clamp(0, (var(--p) * var(--n) - var(--j)) * 1.6, 1))); }
+.mg[data-style=zine] .c:nth-child(3n) { font-family: Fraunces, serif; font-style: italic; }
+.mg[data-style=zine] .c:nth-child(4n+1) { font-family: 'Geist Mono', monospace; }
+.mg[data-style=zine] .c:nth-child(5n+2) { background: var(--ink); color: #f6f0e2; }
+.mg[data-style=zine] .c:nth-child(7n+3) { text-transform: uppercase; }
+.mg[data-style=zine] .next { display: none }
+.mg[data-style=zine] .line.out { animation: zi-out .35s ease-in forwards }
+@keyframes zi-out { to { opacity: 0; translate: 0 34px; rotate: -3deg } }
+.mg[data-style=zine] .dot { border-radius: 2px; rotate: 8deg; }
+
+/* ── Text Thread: the song texts you, one bubble per line, typing dots while the singer breathes ── */
+.mg[data-style=thread] .words { width: min(660px, 100%); display: flex; flex-direction: column; gap: 9px; text-align: left !important; }
+.mg[data-style=thread] .prev, .mg[data-style=thread] .lines { display: flex; flex-direction: column; gap: 9px; }
+.mg[data-style=thread] .pl:nth-last-child(n+3) { display: none }
+.mg[data-style=thread] .pl, .mg[data-style=thread] .line { max-width: 80%; width: fit-content; align-self: flex-start; position: relative; box-sizing: border-box;
+  padding: 9px 16px 10px; border-radius: 22px 22px 22px 6px; font-weight: 620; line-height: 1.25; }
+.mg[data-style=thread] .pl { background: #2b2a32; color: rgba(255, 255, 255, .72); font-size: 17px; }
+.mg[data-style=thread] .alt { align-self: flex-end; border-radius: 22px 22px 6px 22px; }
+.mg[data-style=thread] .pl.alt { background: color-mix(in srgb, var(--accent) 45%, #2b2a32); color: rgba(255, 255, 255, .85); }
+.mg[data-style=thread] .line { font-size: 25px; background: #f6f3ec; color: rgba(18, 16, 22, .36); box-shadow: 0 8px 22px rgba(0, 0, 0, .28);
+  transform-origin: 0 100%; animation: th-pop .38s cubic-bezier(.3, 1.6, .5, 1); }
+.mg[data-style=thread] .line.alt { background: var(--accent); transform-origin: 100% 100%; }
+@keyframes th-pop { from { scale: .3; opacity: 0 } }
+.mg[data-style=thread] .w.sung { color: #121016 }
+.mg[data-style=thread] .w { translate: 0 calc(var(--hop) * -4px) }
+.mg[data-style=thread] .line[data-time]::after { content: attr(data-time) '  sung'; position: absolute; top: 100%; left: 14px; margin-top: 3px;
+  font: 600 11px 'Geist Mono', monospace; color: rgba(255, 255, 255, .7); text-shadow: 0 1px 3px rgba(0, 0, 0, .7); white-space: nowrap; }
+.mg[data-style=thread] .line.alt[data-time]::after { left: auto; right: 14px; }
+.mg[data-style=thread] .line.out { display: none }
+.mg[data-style=thread] .line.dots { background: #2b2a32; padding: 13px 15px; }
+.mg[data-style=thread] .dot { width: 9px; height: 9px; margin: 0 3px; border: 0; background: rgba(255, 255, 255, .75); }
+.mg[data-style=thread] .dot.hop { translate: 0 calc(-5px * var(--kick)) }
+.mg[data-style=thread] .next { display: none }
+.mg[data-style=thread] .tag { position: static; align-self: center; translate: none; margin: 0 0 2px; background: rgba(20, 18, 26, .8); color: #fff; border: 0;
+  box-shadow: none; font: 600 12px 'Geist Mono', monospace; padding: 4px 10px; }
+.mg[data-style=thread] .tag.hide { display: none }
+
+/* ── Label Maker: each word punched onto its own strip of tape the moment it's sung ── */
+.mg[data-style=label] .lines { width: min(calc(var(--lw) * 1.25), 100%); margin: 0 auto; text-align: left; }
+.mg.h-left[data-style=label] .lines { margin-left: 0 } .mg.h-right[data-style=label] .lines { margin-right: 0 }
+.mg[data-style=label] .line { font-family: 'Geist Mono', monospace; font-size: 30px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em;
+  line-height: 2.1; word-spacing: .1em; }
+.mg[data-style=label] .w { visibility: hidden; padding: 5px .3em 5px .45em; border-radius: 3px; color: #121016; rotate: calc(var(--rot) * .5);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 70%, #fff) 0 9%, var(--accent) 14% 84%, color-mix(in srgb, var(--accent) 70%, #000) 93%);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .55), 0 -1px 0 rgba(0, 0, 0, .25); box-shadow: 0 5px 0 rgba(0, 0, 0, .4);
+  translate: 0 calc(var(--hop) * 4px - 2px * var(--kick) * var(--punch)); }
+.mg[data-style=label] .w:nth-of-type(2n) { color: #f7f4ec; background: linear-gradient(180deg, #3c3b42 0 9%, #17161b 14% 84%, #000 93%);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .7), 0 -1px 0 rgba(255, 255, 255, .25); }
+.mg[data-style=label] .w.sung { visibility: visible }
+.mg[data-style=label] .w.on { clip-path: inset(-12px calc((1 - var(--p)) * 100%) -12px 0); }
+.mg[data-style=label] .next { display: none }
+.mg[data-style=label] .line.out { animation: la-out .45s cubic-bezier(.5, 0, .9, .4) forwards }
+@keyframes la-out { to { translate: 40px 70px; rotate: 7deg; opacity: 0 } }
+.mg[data-style=label] .dot { border-radius: 3px; width: 30px; height: 12px; }
+
+/* ── Gravity: words drop from the sky the moment they're sung, bounce, and hop on every beat ── */
+.mg[data-style=gravity] .lines { width: min(calc(var(--lw) * 1.3), 100%); margin: 0 auto; text-align: left; }
+.mg.h-left[data-style=gravity] .lines { margin-left: 0 } .mg.h-right[data-style=gravity] .lines { margin-right: 0 }
+.mg[data-style=gravity] .line { font-size: 56px; font-weight: 900; font-stretch: 122%; line-height: 1.14; word-spacing: .08em; color: #fff;
+  paint-order: stroke fill; -webkit-text-stroke: 8px var(--ink); text-shadow: 4px 5px 0 var(--ink); }
+.mg[data-style=gravity] .w { visibility: hidden; transform-origin: 50% 100%; translate: 0 var(--gy, 0px); rotate: calc(var(--rot) * .6 + var(--gr, 0deg)); }
+.mg[data-style=gravity] .w.sung { visibility: visible }
+.mg[data-style=gravity] .w.on, .mg[data-style=gravity] .w:nth-of-type(3n+2).sung { color: var(--accent) }
+.mg[data-style=gravity] .next { display: none }
+.mg[data-style=gravity] .line.out { animation: gr-out .5s cubic-bezier(.5, 0, .9, .5) forwards }
+@keyframes gr-out { to { translate: 0 260px; rotate: 7deg; opacity: 0 } }
