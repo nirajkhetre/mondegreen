@@ -184,6 +184,10 @@ npm run dist         # build the installer and portable exe into dist/
 
 Set `MG_FAKE="Artist|Title|lengthMs|startMs"` to pretend a song is playing (real lyrics, no music needed). More in [Building from source](https://github.com/nirajkhetre/mondegreen/wiki/Building-from-Source).
 
+## Contributing
+
+Make your own overlay look (mostly one CSS block) or full-screen scene (one shader). [CONTRIBUTING.md](CONTRIBUTING.md) walks through both with tested examples. Bug reports and ideas are welcome in [issues](https://github.com/nirajkhetre/mondegreen/issues).
+
 ## Credits
 
 Lyrics from [Kugou](https://www.kugou.com) and [LRCLIB](https://lrclib.net), album art from the iTunes Search API. Fonts: [Anybody](https://github.com/Etcetera-Type-Co/Anybody), [Fraunces](https://github.com/undercasetype/Fraunces), [Geist Mono](https://github.com/vercel/geist-font) and [Shantell Sans](https://github.com/arrowtype/shantell-sans), all under the SIL Open Font License (in [`fonts/`](fonts)). Built with [Electron](https://www.electronjs.org).
