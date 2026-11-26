@@ -25,7 +25,7 @@
 - **It feels the beat.** A beat tracker listens to your speakers and locks onto the tempo, so the lyrics bounce, slam and glow *on* the beat instead of reacting late.
 - **Out of your way.** A click-through overlay that floats above every window, hides a few seconds after the music pauses, and costs about half of one CPU core while animating.
 - **No account, no setup.** It reads what's playing from Windows itself. There's no Spotify login, no API key and no Premium needed.
-- **Twelve overlay looks and ten full-screen scenes**, coloured from each song's album art.
+- **Fourteen overlay looks and ten full-screen scenes**, coloured from each song's album art.
 - **Works with Spotify and YouTube** (in your browser), and any player that shows up in the Windows media controls.
 
 ## Download
@@ -48,9 +48,9 @@
 
 Lyrics a little early or late? Press **`Ctrl` `Alt` `T`** right when you hear a line start. It snaps to that line and remembers it for the song.
 
-## 12 looks for the overlay
+## 14 looks for the overlay
 
-<img src="docs/img/looks.png" width="100%" alt="The twelve mondegreen overlay looks: Sticker Singer, Island, Poster Slam, Wave Riders, Gravity, Zine, Split-Flap, Text Thread, Label Maker, Neon Sign, Silk and Terminal">
+<img src="docs/img/looks.png" width="100%" alt="The fourteen mondegreen overlay looks: Sticker Singer, Island, Poster Slam, Wave Riders, Gravity, Zine, Split-Flap, Text Thread, Label Maker, Neon Sign, Silk, Terminal, Velocity and Editorial">
 
 Pick one in settings, where every look plays as a live preview, or press `Ctrl` `Alt` `K` to flip through them. You can also filter them by vibe: *Main character*, *Soft & cute*, *Artsy chaos*, *Retro nerd*, *Deep focus*.
 
@@ -122,7 +122,7 @@ flowchart LR
 - **What's playing:** Windows' own media session API, read by a tiny PowerShell script. It uses the player's timestamp for every position report, so the song clock is exact between reports.
 - **Lyrics:** word-timed Kugou KRC lyrics first, then LRCLIB line-synced lyrics with words spread by syllable. Both must match the track's length, so a live version never gets studio timing. YouTube titles like *Artist - Song (Official Video)* are cleaned up. Results are cached on disk.
 - **Beat:** an AudioWorklet turns system audio into an onset envelope, finds the tempo by autocorrelation and phase-locks a beat grid to it. Animations land *on* the predicted beat. When there's no steady tempo (intros, ballads), it reacts to hits instead.
-- **Drawing:** the overlay is one stage with twelve looks, driven by a capped 60 or 30 fps loop through CSS variables. Listen mode runs one WebGL2 shader per scene. Everything stops when hidden.
+- **Drawing:** the overlay is one stage with fourteen looks, driven by a capped 60 or 30 fps loop through CSS variables. Listen mode runs one WebGL2 shader per scene. Everything stops when hidden.
 
 Want the details? See [How it works](https://github.com/nirajkhetre/mondegreen/wiki/How-It-Works) in the wiki.
 

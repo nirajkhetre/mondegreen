@@ -53,7 +53,7 @@ Animations land **on** the predicted beat instead of reacting after it. With no 
 
 ## 6. Drawing
 
-- **Overlay** (`engine.js`, `styles.css`, `overlay.js`): one stage with twelve looks. A capped loop (60 or 30 fps) drives all motion through a few CSS variables per word. Nothing animates at the screen's full refresh rate, since a transparent window costs a full copy per frame, and the loop stops completely while hidden.
+- **Overlay** (`engine.js`, `styles.css`, `overlay.js`): one stage with fourteen looks. A capped loop (60 or 30 fps) drives all motion through a few CSS variables per word. Nothing animates at the screen's full refresh rate, since a transparent window costs a full copy per frame, and the loop stops completely while hidden.
 - **Listen mode** (`listen.html`, `listen.js`, `scenes.js`): one WebGL2 fragment shader per scene, drawn at 60% resolution and scaled up, with objects in HTML and SVG on top. Late Night Texts is an SVG sketch with ink, watercolour and hatching filters.
 
 ## Performance

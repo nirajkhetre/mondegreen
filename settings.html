@@ -139,11 +139,12 @@
 <body>
 <header>
   <div class="brand">
-    <svg viewBox="-62 -76 124 134"><path transform="translate(5 5)" fill="#121016" d="M0-48C30-48 48-26 48 6 48 36 30 52 0 52-30 52-48 36-48 6-48-26-30-48 0-48Z"/>
-      <path fill="#fffdf8" stroke="#121016" stroke-width="5" d="M0-48C30-48 48-26 48 6 48 36 30 52 0 52-30 52-48 36-48 6-48-26-30-48 0-48Z"/>
-      <rect x="-19" y="-16" width="11" height="22" rx="5.5" fill="#121016"/><rect x="8" y="-16" width="11" height="22" rx="5.5" fill="#121016"/>
-      <path d="M-47 0C-52-78 52-78 47 0" fill="none" stroke="#121016" stroke-width="11" stroke-linecap="round"/>
-      <rect x="-59" y="-17" width="19" height="35" rx="9.5" fill="var(--accent)" stroke="#121016" stroke-width="5"/><rect x="40" y="-17" width="19" height="35" rx="9.5" fill="var(--accent)" stroke="#121016" stroke-width="5"/></svg>
+    <!-- the logo: a sung "m" with the bouncing ball; the lit part takes the song's colour -->
+    <svg viewBox="0 0 512 512"><defs><clipPath id="logo-sung"><rect width="322" height="512"/></clipPath></defs>
+      <rect x="8" y="8" width="496" height="496" rx="112" fill="#17131e"/>
+      <path d="M124 396 V262 A66 66 0 0 1 256 262 V396 M256 262 A66 66 0 0 1 388 262 V396" fill="none" stroke="#f3eee4" stroke-width="80" stroke-linecap="round" stroke-linejoin="round"/>
+      <path clip-path="url(#logo-sung)" d="M124 396 V262 A66 66 0 0 1 256 262 V396 M256 262 A66 66 0 0 1 388 262 V396" fill="none" stroke="var(--accent)" stroke-width="80" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="322" cy="84" r="50" fill="var(--accent)"/></svg>
     mondegreen
   </div>
   <div class="np"><img id="npArt" alt=""><div class="t"><b id="npTitle">Nothing playing</b><span id="npArtist">play a song on Spotify (or YouTube) and it shows up here</span></div>

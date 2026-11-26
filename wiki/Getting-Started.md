@@ -10,7 +10,7 @@ That's it. There's nothing to log into.
 
 ## Make it yours
 
-- **Change the look:** press `Ctrl` `Alt` `K` to flip through the [12 looks](Overlay-Looks), or open settings with `Ctrl` `Alt` `O` and pick one from the live previews.
+- **Change the look:** press `Ctrl` `Alt` `K` to flip through the [14 looks](Overlay-Looks), or open settings with `Ctrl` `Alt` `O` and pick one from the live previews.
 - **Move it:** press `Ctrl` `Alt` `M`, drag the lyrics where you want them, scroll to resize, then press `Enter`.
 - **Go full screen:** press `Ctrl` `Alt` `F` for [listen mode](Listen-Mode). `Esc` leaves.
 - **Hide it for a while:** `Ctrl` `Alt` `L`.

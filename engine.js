@@ -1,4 +1,4 @@
-// The lyric stage: one set of elements, seven looks (styles.css). The overlay drives it with the live song and
+// The lyric stage: one set of elements, fourteen looks (styles.css). The overlay drives it with the live song and
 // beat; the settings window drives small copies with a demo song so every look previews live.
 // Per frame it only flips classes on words as they're sung and sets a few CSS variables (--kick, --phase,
 // --energy, --p); the looks do their motion in CSS from those, so frames stay cheap.

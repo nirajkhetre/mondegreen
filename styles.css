@@ -1,4 +1,4 @@
-/* Seven looks over one stage. Live values come in as CSS variables on .mg:
+/* Fourteen looks over one stage. Live values come in as CSS variables on .mg:
    --kick (0..1, spikes on each beat), --phase (0..1 through the beat), --energy, --vocal, --punch (setting),
    and per word --p (0..1 through the word while it's sung). Words get .sung once started and .on while live. */
 @font-face { font-family: Anybody; src: url(fonts/Anybody.ttf); font-weight: 100 900; font-stretch: 50% 150%; }
@@ -258,3 +258,75 @@
 .mg[data-style=gravity] .next { display: none }
 .mg[data-style=gravity] .line.out { animation: gr-out .5s cubic-bezier(.5, 0, .9, .5) forwards }
 @keyframes gr-out { to { translate: 0 260px; rotate: 7deg; opacity: 0 } }
+
+/* ── Velocity: a velocity edit, the way music edits do it. One word at a time slams in fast and settles (a speed
+   ramp), splits red/cyan on impact, leaves an echo trail, flashes the accent on the beat, and the frame shakes a
+   little on every kick. The next word waits as a ghost outline; lines change with a hard cut. ── */
+.mg[data-style=velocity] .words { padding: 6px 44px 14px;
+  translate: calc(sin(var(--phase) * 37) * var(--kick) * var(--punch) * 7px) calc(cos(var(--phase) * 29) * var(--kick) * var(--punch) * 4px) }
+.mg[data-style=velocity] .lines { z-index: 0 }
+.mg[data-style=velocity] .line { font-size: 0; line-height: .9 } /* no stray spaces between the hidden words */
+.mg[data-style=velocity] .line .w { display: none; font-size: 128px; font-weight: 900; font-style: italic; font-stretch: 58%;
+  text-transform: uppercase; letter-spacing: -.01em; padding: 0 .06em }
+.mg[data-style=velocity] .line .w.last, .mg[data-style=velocity] .line:not(:has(.sung)) .w:first-child { display: inline-block }
+/* anticipation: before the line starts, its first word waits as a faint outline */
+.mg[data-style=velocity] .line:not(:has(.sung)) .w:first-child { color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, .8); opacity: calc(var(--in) * .7);
+  filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(3px 3px 0 rgba(18, 16, 22, .6)) }
+.mg[data-style=velocity] .w.last {
+  --t: max(0, 1 - var(--age));                                      /* 1 at impact, 0 once it has landed */
+  --hit: round(down, calc(var(--kick) * var(--punch) + .4), 1);     /* 1 for the strongest part of a kick: a hard colour cut */
+  --split: calc(var(--t) * 1.4 + var(--kick) * var(--punch) * .5);
+  color: color-mix(in srgb, var(--accent) calc(min(1, var(--hit)) * 100%), #fff);
+  -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill;
+  transform-origin: 50% 62%;
+  translate: calc(var(--t) * 90px) 0;
+  scale: calc(1 + var(--t) * .5 + var(--kick) * var(--punch) * .05);
+  rotate: calc(var(--rot) * .6);
+  transform: skewX(calc(var(--t) * -16deg));
+  text-shadow:
+    calc(var(--split) * -7px) 0 0 rgba(255, 44, 96, .9), calc(var(--split) * 7px) 0 0 rgba(30, 232, 255, .9),
+    calc(var(--t) * 60px) 0 0 rgba(255, 255, 255, calc(var(--t) * .24)), calc(var(--t) * 120px) 0 0 rgba(255, 255, 255, calc(var(--t) * .1)),
+    5px 6px 0 var(--ink);
+}
+/* the flash frame: a skewed accent band that bursts behind the word on every kick */
+.mg[data-style=velocity] .lines::before { content: ''; position: absolute; left: 50%; top: 10%; width: 92%; height: 62%; z-index: -1;
+  background: var(--accent); translate: -50% 0; transform: skewX(-18deg) scaleX(calc(.12 + var(--kick) * var(--punch) * .95));
+  opacity: calc(var(--kick) * var(--punch) * .9) }
+.mg[data-style=velocity].h-left .lines::before { left: 46% } .mg[data-style=velocity].h-right .lines::before { left: 54% }
+/* the whole line, small, underneath: you always know where you are */
+.mg[data-style=velocity] .line::after { content: attr(data-text); display: block; width: fit-content; margin: 16px auto 0; padding: 6px 12px 7px;
+  font: 600 14px/1.3 'Geist Mono', monospace; letter-spacing: .2em; text-transform: uppercase; color: #fff; background: var(--ink); transform: skewX(-12deg);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--accent) 80%, transparent) }
+.mg[data-style=velocity].h-left .line::after { margin-left: 0 } .mg[data-style=velocity].h-right .line::after { margin-right: 0 }
+.mg[data-style=velocity] .line.out { display: none } /* a hard cut, like an edit */
+.mg[data-style=velocity] .line.dots { font-size: 16px; padding: 40px 0 }
+.mg[data-style=velocity] .dot { width: 26px; height: 9px; border-radius: 0; border: 0; background: #fff; transform: skewX(-18deg);
+  box-shadow: -3px 0 0 rgba(255, 44, 96, .9), 3px 0 0 rgba(30, 232, 255, .9) }
+.mg[data-style=velocity] .next { display: none }
+.mg[data-style=velocity] .tag { background: #fff; color: var(--ink); border-radius: 0; transform: skewX(-12deg); box-shadow: 4px 4px 0 var(--accent);
+  font: 700 13px/1 'Geist Mono', monospace; letter-spacing: .14em; text-transform: uppercase; padding: 7px 12px }
+
+/* ── Editorial: a magazine spread in motion. Heavy caps, every word its own width, meet soft serif italics; words wait
+   as outlines, fill in as they're sung, and the live word draws an accent underline. Calm: no overshoot, the card
+   only breathes on the beat. ── */
+.mg[data-style=editorial] .words { padding: 18px 30px 20px; background: rgba(13, 11, 19, .8); border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 18px 50px rgba(0, 0, 0, .35), 0 0 calc(var(--kick) * var(--punch) * 30px) color-mix(in srgb, var(--accent) 40%, transparent);
+  translate: 0 calc(var(--kick) * var(--punch) * -2px) }
+.mg[data-style=editorial] .line { font-size: 50px; line-height: 1.06; text-wrap: balance }
+.mg[data-style=editorial] .w { font-weight: 860; font-stretch: clamp(58%, calc(var(--ws) * 2 - 100%), 150%); text-transform: uppercase; letter-spacing: -.012em;
+  color: transparent; -webkit-text-stroke: 1.3px rgba(255, 255, 255, .5);
+  opacity: var(--in); translate: 0 calc((1 - var(--in)) * .45em); clip-path: inset(calc((1 - var(--in)) * 100%) -.3em -.3em -.3em) }
+.mg[data-style=editorial] .w:nth-child(3n+2) { font-family: Fraunces, serif; font-style: italic; font-weight: 330; font-stretch: 100%;
+  text-transform: none; font-size: 1.14em; letter-spacing: -.02em; -webkit-text-stroke-width: .9px }
+.mg[data-style=editorial] .w.on { -webkit-text-stroke-color: color-mix(in srgb, var(--accent) 70%, #fff);
+  background: linear-gradient(90deg, #fff calc(var(--p) * 100%), transparent 0); -webkit-background-clip: text; background-clip: text;
+  scale: calc(1 + var(--kick) * var(--punch) * .03) }
+.mg[data-style=editorial] .w.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: .02em; height: .085em; background: var(--accent);
+  transform-origin: 0 50%; scale: var(--p) 1 }
+.mg[data-style=editorial] .w.sung:not(.on) { color: #fff; -webkit-text-stroke-color: transparent }
+.mg[data-style=editorial] .line.out { animation: ed-out .22s cubic-bezier(.4, 0, 1, 1) forwards }
+@keyframes ed-out { to { opacity: 0; translate: 0 -.3em; clip-path: inset(0 0 100% 0) } }
+.mg[data-style=editorial] .next { margin-top: 10px; font: italic 330 22px/1.2 Fraunces, serif; color: rgba(255, 255, 255, .5) }
+.mg[data-style=editorial] .dot { width: 22px; height: 3px; border: 0; border-radius: 0; background: var(--accent); margin: 18px 6px }
+.mg[data-style=editorial] .tag { background: transparent; color: #fff; border: 0; box-shadow: none; border-bottom: 1.5px solid var(--accent); border-radius: 0;
+  font: italic 400 16px/1 Fraunces, serif; padding: 0 0 5px }

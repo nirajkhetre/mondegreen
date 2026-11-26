@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<!-- the twelve overlay looks, each on a real listen-mode scene as its "desktop". Rendered by tools/render.js -->
+<!-- the fourteen overlay looks, each on a real listen-mode scene as its "desktop". Rendered by tools/render.js -->
 <style>
   @font-face { font-family: Anybody; src: url(../fonts/Anybody.ttf); font-weight: 100 900; font-stretch: 50% 150%; }
   @font-face { font-family: Anybody; src: url(../fonts/Anybody-Italic.ttf); font-style: italic; font-weight: 100 900; font-stretch: 50% 150%; }
@@ -24,7 +24,7 @@
   .meta p { margin: 0; font: 400 16px/1.25 Fraunces; color: #3b3546; }
 </style></head>
 <body>
-  <header><h2><span>12 looks</span> for the overlay</h2><p>Each one lights up every word the moment it's sung.</p></header>
+  <header><h2><span>14 looks</span> for the overlay</h2><p>Each one lights up every word the moment it's sung.</p></header>
   <div class="grid" id="grid"></div>
   <script>
     const LOOKS = [
@@ -40,6 +40,8 @@
       ['neon', 'Neon Sign', 'Glass tubes that flicker on as they’re sung.', 'rave'],
       ['silk', 'Silk', 'A soft light sweeps through each word.', 'aurora'],
       ['terminal', 'Terminal', 'Typed at the singer’s pace, cursor on the beat.', 'arena'],
+      ['velocity', 'Velocity', 'A velocity edit: words slam in, split RGB, shake on the kick.', 'rave'],
+      ['editorial', 'Editorial', 'Bold caps meet serif italics; outlines fill as they’re sung.', 'halo'],
     ]
     const grid = document.getElementById('grid')
     for (const [k, name, about, bg] of LOOKS) {

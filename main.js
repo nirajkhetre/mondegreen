@@ -11,7 +11,7 @@ const scripts = __dirname.replace(/app\.asar$/, 'app.asar.unpacked')
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
 if (!app.requestSingleInstanceLock()) process.exit(0)
 
-const STYLES = ['sticker', 'island', 'poster', 'wave', 'gravity', 'zine', 'flap', 'thread', 'label', 'neon', 'silk', 'terminal']
+const STYLES = ['sticker', 'island', 'poster', 'wave', 'gravity', 'zine', 'flap', 'thread', 'label', 'neon', 'silk', 'terminal', 'velocity', 'editorial']
 const DEFAULTS = {
   style: 'sticker', size: 1, punch: 0.7, colors: 'art', accent: '#c6ff3d', display: 0, x: 0.5, y: 0.9,
   next: true, singer: true, tag: true, hideAfter: 15, delay: 0, offsets: {}, login: false, fps: 60, scene: 'aurora',
@@ -209,7 +209,15 @@ app.whenReady().then(() => {
         return
       }
       // with --demo, grab every look on the real overlay (twice, a beat apart), then put the saved look back
-      if (demo) { const keep = S.style; for (const s of STYLES) { S.style = s; send('settings', S); await wait(2600); await shot(overlay, `${s}-a.png`); await wait(700); await shot(overlay, `${s}-b.png`) } S.style = keep; send('settings', S) }
+      // (--look=<name> grabs just that look, plus a fast burst of frames to judge its motion)
+      if (demo) {
+        const keep = S.style, only = process.argv.find(a => a.startsWith('--look='))?.slice(7)
+        for (const s of only ? [only] : STYLES) {
+          S.style = s; send('settings', S); await wait(2600); await shot(overlay, `${s}-a.png`); await wait(700); await shot(overlay, `${s}-b.png`)
+          if (only) for (let n = 1; n <= 12; n++) { await wait(90); await shot(overlay, `${s}-${n}.png`) }
+        }
+        S.style = keep; send('settings', S)
+      }
       else for (let n = 1; n <= 8; n++) { await wait(1500); await shot(overlay, `${n}.png`) }
     })()
   }

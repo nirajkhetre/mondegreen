@@ -1,8 +1,8 @@
 # Overlay looks
 
-The overlay has twelve looks. Each one lights up every word the moment it's sung and moves on the beat; they differ in how. Pick one in settings, where each plays as a live preview, or press `Ctrl` `Alt` `K` to flip through them. The settings window also filters looks by vibe.
+The overlay has fourteen looks. Each one lights up every word the moment it's sung and moves on the beat; they differ in how. Pick one in settings, where each plays as a live preview, or press `Ctrl` `Alt` `K` to flip through them. The settings window also filters looks by vibe.
 
-<img src="https://raw.githubusercontent.com/nirajkhetre/mondegreen/main/docs/img/looks.png" width="100%" alt="All twelve mondegreen overlay looks">
+<img src="https://raw.githubusercontent.com/nirajkhetre/mondegreen/main/docs/img/looks.png" width="100%" alt="All fourteen mondegreen overlay looks">
 
 | Look | What it does | Vibe |
 |---|---|---|
@@ -18,6 +18,8 @@ The overlay has twelve looks. Each one lights up every word the moment it's sung
 | **Neon Sign** | Dark tubes on a sign board flicker on as each word is sung, and surge on the beat. | Retro nerd, Deep focus |
 | **Silk** | A soft light sweeps through each word. Calm. | Deep focus |
 | **Terminal** | Typed out at the singer's pace, with a cursor blinking on the beat. | Retro nerd, Deep focus |
+| **Velocity** | A velocity edit, the way music edits do it. One word at a time slams in fast and settles, splits into red and cyan on impact, leaves an echo trail and flashes the accent colour on the beat, while the frame shakes a little on every kick. The next word waits as a ghost outline, and lines change with a hard cut. | Main character |
+| **Editorial** | A magazine spread in motion. Heavy caps, every word its own width, meet soft serif italics. Words wait as outlines, fill in as they're sung, and the live word draws an accent underline. Calm: the card only breathes on the beat. | Artsy chaos, Deep focus |
 
 ## Tuning any look
 
