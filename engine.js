@@ -1,4 +1,4 @@
-// The lyric stage: one set of elements, fourteen looks (styles.css). The overlay drives it with the live song and
+// The lyric stage: one set of elements, seventeen looks (styles.css). The overlay drives it with the live song and
 // beat; the settings window drives small copies with a demo song so every look previews live.
 // Per frame it only flips classes on words as they're sung and sets a few CSS variables (--kick, --phase,
 // --energy, --p); the looks do their motion in CSS from those, so frames stay cheap.
@@ -41,11 +41,14 @@
   function Stage(root) {
     const mg = mk('div', 'mg')
     mg.innerHTML = SINGER + `<div class="words"><img class="art" alt=""><div class="tag hide"></div><div class="prev"></div>
-      <div class="lines"></div><div class="next"></div><div class="bars">${'<i></i>'.repeat(24)}</div><div class="line measure"></div></div>`
+      <div class="lines"></div><div class="next"></div><div class="bars">${'<i></i>'.repeat(24)}</div>
+      <div class="steps">${'<i></i>'.repeat(16)}</div><i class="ball"><b></b></i><div class="line measure"></div></div>`
     root.append(mg)
     const $ = s => mg.querySelector(s)
     const W = $('.words'), linesEl = $('.lines'), nextEl = $('.next'), prevEl = $('.prev'), tagEl = $('.tag'), artEl = $('.art'), measure = $('.measure')
     const bars = [...mg.querySelectorAll('.bars i')]
+    const steps = [...mg.querySelectorAll('.steps i')], ballEl = $('.ball'), stepLit = new Array(16).fill(-1e9)
+    let ballX = null, ballAt = 0
     artEl.src = BLANK
     const sv = { bod: $('.bod'), eyes: $('.eyes'), pills: $('.pills'), arcs: $('.arcs'), face: $('.face'), mouth: $('.mouth'), aura: $('.aura'), ring: $('.ring') }
     const vars = {}
@@ -184,9 +187,41 @@
       }
     }
 
+    // Sing-Along: follow the bouncing ball. One parabola per beat that touches down ON the beat; it squashes on impact,
+    // stretches as it leaves (both from the beat phase), and glides sideways to whichever word is being sung
+    function singalong(f) {
+      const target = words.find(w => w.on)?.el || lastSung || words[0]?.el || dots.find(d => d.classList.contains('hop')) || dots[0]
+      if (!target) return
+      // words and dots sit in .lines (the nearest positioned box), which sits in .words, where the ball lives
+      const tx = linesEl.offsetLeft + target.offsetLeft + target.offsetWidth / 2
+      const ty = linesEl.offsetTop + target.offsetTop + (target.classList.contains('dot') ? 0 : target.offsetHeight * 0.16)
+      const dt = Math.min(100, f.now - (ballAt || f.now)); ballAt = f.now
+      ballX = ballX === null ? tx : ballX + (tx - ballX) * (1 - Math.exp(-dt / 90))
+      const ph = f.playing ? f.phase : 1, punch = S.punch ?? 0.7
+      const h = f.playing ? (16 + 30 * f.energy) * (0.45 + punch * 0.75) * 4 * ph * (1 - ph) : 0
+      const land = f.playing ? Math.exp(-ph * 9) : 0, fly = Math.abs(1 - 2 * ph) * (1 - land)
+      const st = ballEl.style
+      st.setProperty('--bx', `${ballX.toFixed(1)}px`); st.setProperty('--gy', `${ty.toFixed(1)}px`); st.setProperty('--hy', `${h.toFixed(1)}px`)
+      st.setProperty('--sx', (1 + 0.32 * land - 0.08 * fly).toFixed(3)); st.setProperty('--sy', (1 - 0.3 * land + 0.14 * fly).toFixed(3))
+      st.setProperty('--sh', (1 - Math.min(0.6, h / 90)).toFixed(3))
+    }
+
+    // Sequencer: sixteen steps a bar. The playhead lights each step as the beat passes it, and lit pads fade out
+    function sequencer(f) {
+      const step = f.playing ? (((f.beat % 4) + 4) % 4) * 4 + Math.min(3, Math.floor(f.phase * 4)) : -1
+      if (step >= 0) stepLit[step] = f.now
+      steps.forEach((s, i) => {
+        const l = Math.exp(-(f.now - stepLit[i]) / 260), v = l < 0.01 ? '0' : l.toFixed(2)
+        if (s.dataset.l !== v) { s.dataset.l = v; s.style.setProperty('--l', v) }
+      })
+      mg.classList.toggle('nobpm', !f.bpm)
+      setVar('--bpmi', String(Math.round(f.bpm || 0)))
+    }
+
     function frame(f) {
       setVar('--kick', (f.kick * (S.punch ?? 0.7) > 0.001 ? f.kick : 0).toFixed(3))
       setVar('--phase', f.phase.toFixed(3)); setVar('--energy', f.energy.toFixed(2)); setVar('--vocal', f.vocal.toFixed(2))
+      setVar('--bib', String(((f.beat % 4) + 4) % 4)) // which beat of the bar, 0..3
       mg.classList.toggle('playing', !!f.playing); mg.classList.toggle('paused', !!f.paused)
       if (lines) {
         const s = slotAt(f.p), k = `${s.i}${s.gap ? 'g' : ''}`
@@ -213,6 +248,8 @@
       const beatNow = f.beat !== lastBeat
       if (S.style === 'flap') flap(f)
       if (S.style === 'gravity') gravity(f, beatNow)
+      if (S.style === 'singalong') singalong(f)
+      if (S.style === 'sequencer') sequencer(f)
       if (beatNow) {
         lastBeat = f.beat; hop = (hop + 1) % 3
         dots.forEach((d, j) => d.classList.toggle('hop', j === hop))

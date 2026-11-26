@@ -1,8 +1,8 @@
 # Overlay looks
 
-The overlay has fourteen looks. Each one lights up every word the moment it's sung and moves on the beat; they differ in how. Pick one in settings, where each plays as a live preview, or press `Ctrl` `Alt` `K` to flip through them. The settings window also filters looks by vibe.
+The overlay has seventeen looks. Each one lights up every word the moment it's sung and moves on the beat; they differ in how. Pick one in settings, where each plays as a live preview, or press `Ctrl` `Alt` `K` to flip through them. The settings window also filters looks by vibe.
 
-<img src="https://raw.githubusercontent.com/nirajkhetre/mondegreen/main/docs/img/looks.png" width="100%" alt="All fourteen mondegreen overlay looks">
+<img src="https://raw.githubusercontent.com/nirajkhetre/mondegreen/main/docs/img/looks.png" width="100%" alt="All seventeen mondegreen overlay looks">
 
 | Look | What it does | Vibe |
 |---|---|---|
@@ -20,6 +20,9 @@ The overlay has fourteen looks. Each one lights up every word the moment it's su
 | **Terminal** | Typed out at the singer's pace, with a cursor blinking on the beat. | Retro nerd, Deep focus |
 | **Velocity** | A velocity edit, the way music edits do it. One word at a time slams in fast and settles, splits into red and cyan on impact, leaves an echo trail and flashes the accent colour on the beat, while the frame shakes a little on every kick. The next word waits as a ghost outline, and lines change with a hard cut. | Main character |
 | **Editorial** | A magazine spread in motion. Heavy caps, every word its own width, meet soft serif italics. Words wait as outlines, fill in as they're sung, and the live word draws an accent underline. Calm: the card only breathes on the beat. | Artsy chaos, Deep focus |
+| **Sing-Along** | Follow the bouncing ball, like the old sing-along films. The ball touches down on every beat, squashes on impact, stretches as it takes off and glides to the word being sung; its shadow grows as it falls. Between lines it bounces across the dots. | Soft & cute, Main character |
+| **Sequencer** | A drum machine. Sixteen step pads run under the lyrics, one bar per pass, with the downbeats in the accent colour; the playhead lights each step in time. Sung words become pressed pads, the live one presses on every kick, and the live BPM shows in the corner. | Retro nerd, Deep focus |
+| **Sidechain** | The pump of a sidechained mix, made visible. Every kick ducks the whole line and the accent slab behind it collapses, then both swell back through the beat. Words blend with the slab, so they change colour as it breathes, and a pulse ring leaves it on each beat. | Main character |
 
 ## Tuning any look
 

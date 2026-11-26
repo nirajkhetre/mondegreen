@@ -12,7 +12,7 @@ app.commandLine.appendSwitch('force-device-scale-factor', '1')
 const root = path.join(__dirname, '..'), at = (...p) => path.join(root, ...p), done = []
 const dir = (...p) => { const d = at(...p); fs.mkdirSync(d, { recursive: true }); return d }
 
-const LOOKS = ['sticker', 'island', 'poster', 'wave', 'gravity', 'zine', 'flap', 'thread', 'label', 'neon', 'silk', 'terminal', 'velocity', 'editorial']
+const LOOKS = ['sticker', 'island', 'poster', 'wave', 'gravity', 'zine', 'flap', 'thread', 'label', 'neon', 'silk', 'terminal', 'velocity', 'editorial', 'singalong', 'sequencer', 'sidechain']
 const SCENES = ['aurora', 'drive', 'rave', 'lounge', 'cosmos', 'mono', 'halo', 'rooftop', 'arena', 'texts']
 
 // pages to capture: an svg or html page, its size in CSS pixels, an optional query, where the PNG goes
@@ -21,7 +21,7 @@ const JOBS = [
   { name: 'logo-small', src: 'assets/logo-small.svg', w: 512, h: 512, out: 'docs/img/logo-small.png' },
   { name: 'banner', src: 'assets/card.html', w: 1280, h: 420, out: 'docs/img/banner.png' },
   { name: 'social', src: 'assets/card.html', query: { v: 'social' }, w: 1280, h: 640, out: 'docs/img/social.png' },
-  { name: 'looks', src: 'assets/looks.html', w: 1280, h: 2210, out: 'docs/img/looks.png' },
+  { name: 'looks', src: 'assets/looks.html', w: 1280, h: 2780, out: 'docs/img/looks.png' },
 ]
 
 async function render(job) {

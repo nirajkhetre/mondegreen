@@ -1,6 +1,7 @@
-/* Fourteen looks over one stage. Live values come in as CSS variables on .mg:
+/* Seventeen looks over one stage. Live values come in as CSS variables on .mg:
    --kick (0..1, spikes on each beat), --phase (0..1 through the beat), --energy, --vocal, --punch (setting),
-   and per word --p (0..1 through the word while it's sung). Words get .sung once started and .on while live. */
+   --bib (which beat of the bar, 0..3), and per word --p (0..1 through the word while it's sung).
+   Words get .sung once started and .on while live. */
 @font-face { font-family: Anybody; src: url(fonts/Anybody.ttf); font-weight: 100 900; font-stretch: 50% 150%; }
 @font-face { font-family: 'Geist Mono'; src: url(fonts/GeistMono.ttf); font-weight: 100 900; }
 @font-face { font-family: Anybody; src: url(fonts/Anybody-Italic.ttf); font-style: italic; font-weight: 100 900; font-stretch: 50% 150%; }
@@ -15,7 +16,7 @@
 .mg.h-left .words { text-align: left } .mg.h-center .words { text-align: center } .mg.h-right .words { text-align: right }
 .mg .words { position: relative; min-width: 0; max-width: 100%; transition: opacity .5s; }
 .mg.paused .words { opacity: .38 }
-.mg .singer, .mg .art, .mg .bars, .mg .prev, .mg.no-next .next, .mg.no-tag .tag { display: none }
+.mg .singer, .mg .art, .mg .bars, .mg .steps, .mg .ball, .mg .prev, .mg.no-next .next, .mg.no-tag .tag { display: none }
 .mg .lines { position: relative }
 .mg .w, .mg .c { display: inline-block; position: relative; white-space: pre }
 .mg .w { --p: 0; --in: 1; --age: 0; --hop: 0; --flick: 1 } .mg .w.sung { --p: 1; --age: 1 }
@@ -330,3 +331,71 @@
 .mg[data-style=editorial] .dot { width: 22px; height: 3px; border: 0; border-radius: 0; background: var(--accent); margin: 18px 6px }
 .mg[data-style=editorial] .tag { background: transparent; color: #fff; border: 0; box-shadow: none; border-bottom: 1.5px solid var(--accent); border-radius: 0;
   font: italic 400 16px/1 Fraunces, serif; padding: 0 0 5px }
+
+/* ── Sing-Along: follow the bouncing ball, like the old sing-along films. It touches down on every beat, squashes on
+   impact, stretches as it takes off, and glides to the word being sung; its shadow grows as it falls. ── */
+.mg[data-style=singalong] .words { padding: 30px 34px 18px; background: rgba(16, 13, 22, .8); border-radius: 28px;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .08), 0 16px 40px rgba(0, 0, 0, .3) }
+.mg[data-style=singalong] .line { font-size: 46px; font-weight: 800; font-stretch: 112%; letter-spacing: -.01em; line-height: 1.9; color: rgba(255, 255, 255, .36) }
+.mg[data-style=singalong] .w { opacity: var(--in); translate: 0 calc((1 - var(--in)) * 14px) }
+.mg[data-style=singalong] .w.sung { color: #fff }
+/* the word under the ball dips when it lands */
+.mg[data-style=singalong] .w.on { color: var(--accent); translate: 0 calc(var(--kick) * var(--punch) * 6px); text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent) }
+.mg[data-style=singalong] .ball { display: block; position: absolute; left: 0; top: 0; z-index: 2; translate: var(--bx, -99px) var(--gy, 0px) }
+.mg[data-style=singalong] .ball b { position: absolute; left: -10px; bottom: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 60%, transparent), inset -4px -6px 0 rgba(0, 0, 0, .18), inset 4px 4px 0 rgba(255, 255, 255, .35);
+  transform-origin: 50% 100%; translate: 0 calc(var(--hy, 0px) * -1); scale: var(--sx, 1) var(--sy, 1) }
+.mg[data-style=singalong] .ball::after { content: ''; position: absolute; left: -12px; top: -3px; width: 24px; height: 6px; border-radius: 50%;
+  background: rgba(0, 0, 0, .5); scale: var(--sh, 1) }
+.mg[data-style=singalong] .next { margin-top: 8px; font-size: 20px; font-weight: 600; font-stretch: 105%; color: rgba(255, 255, 255, .5) }
+.mg[data-style=singalong] .dot { width: 14px; height: 14px; border: 0; background: rgba(255, 255, 255, .55); margin: 16px 14px 6px }
+.mg[data-style=singalong] .tag { background: #fff; color: var(--ink); border: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, .3) }
+
+/* ── Sequencer: a drum machine. Sixteen step pads run under the lyrics, one bar per pass; downbeat pads glow in the
+   accent, the playhead lights each step in time, every sung word is a pressed pad, and the live one presses on the kick ── */
+.mg[data-style=sequencer] .words { padding: 34px 22px 18px; background: linear-gradient(#1b1720, #121015); border: 2px solid #2d2834; border-radius: 18px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .07); counter-reset: bpm var(--bpmi, 0) }
+.mg[data-style=sequencer] .words::before { content: counter(bpm) ' BPM'; position: absolute; right: 22px; top: 11px; font: 700 12px/1 'Geist Mono', monospace;
+  letter-spacing: .14em; color: var(--accent); text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent) }
+.mg[data-style=sequencer] .words::after { content: 'SEQ · 16'; position: absolute; left: 22px; top: 11px; font: 700 12px/1 'Geist Mono', monospace; letter-spacing: .14em; color: rgba(255, 255, 255, .4) }
+.mg[data-style=sequencer].nobpm .words::before { content: 'FREE'; }
+.mg[data-style=sequencer] .line { font: 700 32px/1.3 'Geist Mono', monospace; letter-spacing: .01em; text-transform: uppercase; color: rgba(255, 255, 255, .42) }
+.mg[data-style=sequencer] .w { padding: 1px 9px 3px; margin: 3px 1px; border-radius: 7px; opacity: var(--in); border: 1.5px solid rgba(255, 255, 255, .12) }
+.mg[data-style=sequencer] .w.sung { color: #141118; background: #e9e4f0; border-color: transparent; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22) }
+.mg[data-style=sequencer] .w.on { background: var(--accent); translate: 0 calc(var(--kick) * var(--punch) * 3px);
+  box-shadow: 0 0 calc(8px + var(--kick) * 22px) color-mix(in srgb, var(--accent) 55%, transparent), inset 0 calc(-3px + var(--kick) * 2px) 0 rgba(0, 0, 0, .25) }
+.mg[data-style=sequencer] .steps { display: grid; grid-template-columns: repeat(16, 1fr); gap: 6px; margin-top: 16px }
+.mg[data-style=sequencer] .steps i { height: 14px; border-radius: 4px; background: color-mix(in srgb, #fff calc(var(--l, 0) * 80%), #2a2530);
+  box-shadow: 0 0 calc(var(--l, 0) * 14px) rgba(255, 255, 255, calc(var(--l, 0) * .5)) }
+.mg[data-style=sequencer] .steps i:nth-child(4n+1) { background: color-mix(in srgb, var(--accent) calc(30% + var(--l, 0) * 70%), #2a2530);
+  box-shadow: 0 0 calc(var(--l, 0) * 18px) color-mix(in srgb, var(--accent) calc(var(--l, 0) * 70%), transparent) }
+.mg[data-style=sequencer] .steps i:nth-child(4n+1):not(:first-child) { margin-left: 8px }
+.mg[data-style=sequencer] .line.out { animation: sq-out .16s steps(2) forwards }
+@keyframes sq-out { to { opacity: 0 } }
+.mg[data-style=sequencer] .next { margin-top: 10px; font: 600 15px/1.2 'Geist Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .4) }
+.mg[data-style=sequencer] .dot { width: 22px; height: 14px; border-radius: 4px; border: 0; background: #e9e4f0; margin: 14px 4px }
+.mg[data-style=sequencer] .tag { background: var(--accent); color: #141118; border: 0; border-radius: 6px; box-shadow: none; font: 700 12px/1 'Geist Mono', monospace;
+  letter-spacing: .12em; text-transform: uppercase; padding: 7px 10px }
+
+/* ── Sidechain: the pump of a sidechained mix, made visible. Every kick ducks the whole line and the accent slab
+   behind it collapses, then both swell back through the beat; the words blend with the slab, so they change colour
+   as it breathes, and a shockwave ring leaves on each beat. ── */
+.mg[data-style=sidechain] .words { --duck: calc(var(--kick) * var(--punch)); padding: 26px 50px 24px; isolation: isolate;
+  background: rgba(12, 10, 16, .82); border-radius: 22px; box-shadow: 0 16px 40px rgba(0, 0, 0, .3) }
+.mg[data-style=sidechain] .lines { z-index: 0; scale: calc(1 - var(--duck) * .07); transform-origin: 50% 60% }
+/* the slab: it collapses on the kick and swells back, like the gain of a pad ducking under a kick drum */
+.mg[data-style=sidechain] .lines::before { content: ''; position: absolute; inset: 4% -24px; border-radius: 999px; z-index: -1; background: var(--accent);
+  scale: calc(1 - var(--duck) * .08) calc(1 - var(--duck) * .78) }
+/* the shockwave: one outline per beat leaves the slab and fades as the beat goes on */
+.mg[data-style=sidechain] .lines::after { content: ''; position: absolute; inset: 4% -24px; border-radius: 999px; z-index: -1; border: 3px solid var(--accent);
+  scale: calc(1 + var(--phase) * .1) calc(1 + var(--phase) * .45); opacity: calc((1 - var(--phase)) * (.2 + var(--energy) * .6)) }
+.mg[data-style=sidechain] .line { font-size: 44px; font-weight: 900; font-stretch: 128%; text-transform: uppercase; letter-spacing: -.02em; line-height: 1.02;
+  color: #fff; mix-blend-mode: difference }
+.mg[data-style=sidechain] .w { opacity: var(--in); color: transparent; -webkit-text-stroke: 1.6px #fff }
+.mg[data-style=sidechain] .w.sung { color: #fff; -webkit-text-stroke-color: transparent }
+.mg[data-style=sidechain] .w.on { scale: calc(1 + var(--hop) * .05) }
+.mg[data-style=sidechain] .line.out { animation: sc-out .2s ease-in forwards }
+@keyframes sc-out { to { opacity: 0; scale: .85 } }
+.mg[data-style=sidechain] .next { margin-top: 12px; font-size: 18px; font-weight: 700; font-stretch: 125%; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .5) }
+.mg[data-style=sidechain] .dot { border: 0; background: #fff; mix-blend-mode: difference }
+.mg[data-style=sidechain] .tag { background: #fff; color: var(--ink); border: 0; box-shadow: none; font-stretch: 130% }

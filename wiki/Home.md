@@ -12,7 +12,7 @@ A *mondegreen* is a misheard lyric. This app is the fix.
 |---|---|
 | [Installation](Installation) | Installer or portable exe, SmartScreen, updating, uninstalling |
 | [Getting started](Getting-Started) | Your first song in under a minute |
-| [Overlay looks](Overlay-Looks) | All 14 looks and who each one is for |
+| [Overlay looks](Overlay-Looks) | All 17 looks and who each one is for |
 | [Listen mode](Listen-Mode) | The 10 full-screen scenes and their controls |
 | [Settings and sync](Settings-and-Sync) | Placement, size, colour, tap-to-sync, Bluetooth delay |
 | [Keyboard shortcuts](Keyboard-Shortcuts) | Every shortcut on one page |
@@ -25,7 +25,7 @@ A *mondegreen* is a misheard lyric. This app is the fix.
 
 - **Word-by-word sync** from word-timed karaoke lyrics, with line-synced lyrics as a fallback.
 - **Beat-locked motion** from a beat tracker that listens to your speakers.
-- **14 overlay looks** and **10 full-screen scenes**, coloured from each song's album art.
+- **17 overlay looks** and **10 full-screen scenes**, coloured from each song's album art.
 - **No login, no Premium, no API key.** It reads what's playing from the Windows media controls.
 - **Windows 10 and 11**, 64-bit. Installer or portable exe.
 

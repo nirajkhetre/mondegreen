@@ -51,7 +51,7 @@ The logo is `assets/logo.svg` (and `assets/logo-small.svg` for sizes up to 48 px
 | `lyrics.js` | Kugou and LRCLIB lookups, KRC decoding, caching |
 | `beat-worklet.js` | The beat tracker (AudioWorklet) |
 | `live.js` | The shared song clock, lyrics, colours and beat |
-| `engine.js`, `styles.css`, `overlay.*` | The overlay and its fourteen looks |
+| `engine.js`, `styles.css`, `overlay.*` | The overlay and its seventeen looks |
 | `listen.*`, `scenes.js` | Listen mode and its ten scenes |
 | `settings.*` | The settings window |
 | `test/check.js` | Tests |

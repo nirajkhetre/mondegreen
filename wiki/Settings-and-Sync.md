@@ -6,7 +6,7 @@ Open settings by clicking the tray icon or pressing `Ctrl` `Alt` `O`. Every chan
 
 ## Look
 
-Pick any of the [14 looks](Overlay-Looks). Each card plays a live preview when you hover it. The vibe chips (*Main character*, *Soft & cute*, *Artsy chaos*, *Retro nerd*, *Deep focus*) filter the list.
+Pick any of the [17 looks](Overlay-Looks). Each card plays a live preview when you hover it. The vibe chips (*Main character*, *Soft & cute*, *Artsy chaos*, *Retro nerd*, *Deep focus*) filter the list.
 
 ## Placement
 

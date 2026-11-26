@@ -11,7 +11,7 @@ const scripts = __dirname.replace(/app\.asar$/, 'app.asar.unpacked')
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
 if (!app.requestSingleInstanceLock()) process.exit(0)
 
-const STYLES = ['sticker', 'island', 'poster', 'wave', 'gravity', 'zine', 'flap', 'thread', 'label', 'neon', 'silk', 'terminal', 'velocity', 'editorial']
+const STYLES = ['sticker', 'island', 'poster', 'wave', 'gravity', 'zine', 'flap', 'thread', 'label', 'neon', 'silk', 'terminal', 'velocity', 'editorial', 'singalong', 'sequencer', 'sidechain']
 const DEFAULTS = {
   style: 'sticker', size: 1, punch: 0.7, colors: 'art', accent: '#c6ff3d', display: 0, x: 0.5, y: 0.9,
   next: true, singer: true, tag: true, hideAfter: 15, delay: 0, offsets: {}, login: false, fps: 60, scene: 'aurora',

@@ -18,6 +18,9 @@ const LOOKS = {
   terminal: ['Terminal', 'Typed out at the singer’s pace, cursor blinking on the beat.', ['retro', 'focus']],
   velocity: ['Velocity', 'A velocity edit: each word slams in, splits RGB and shakes on the kick.', ['main']],
   editorial: ['Editorial', 'A magazine spread: bold caps meet serif italics, outlines fill as sung.', ['artsy', 'focus']],
+  singalong: ['Sing-Along', 'Follow the bouncing ball: it lands on every beat, word to word.', ['cute', 'main']],
+  sequencer: ['Sequencer', 'A drum machine: 16 steps a bar, sung words light up as pressed pads.', ['retro', 'focus']],
+  sidechain: ['Sidechain', 'The mix pumps: every kick ducks the line, then it swells back.', ['main']],
 }
 const VIBES = { all: 'Everything', main: 'Main character', cute: 'Soft & cute', artsy: 'Artsy chaos', retro: 'Retro nerd', focus: 'Deep focus' }
 const SWATCHES = ['#c6ff3d', '#ff5fae', '#6b93ff', '#ffd23f', '#3dffc0', '#ff8a3d', '#b892ff']

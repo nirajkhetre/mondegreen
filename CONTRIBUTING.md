@@ -29,6 +29,7 @@ A look is mostly **one CSS block**. The engine builds the same elements for ever
 |---|---|---|
 | `--kick` | `.mg` | 0..1, spikes on every beat |
 | `--phase` | `.mg` | 0..1, how far through the current beat |
+| `--bib` | `.mg` | which beat of the bar, 0..3 (step sequences, alternating moves) |
 | `--energy`, `--vocal` | `.mg` | loudness and voice presence, 0..1 |
 | `--punch` | `.mg` | the user's *beat punch* setting; multiply your beat motion by it |
 | `--accent` | `.mg` | the colour from the album art |
