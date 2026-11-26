@@ -39,7 +39,7 @@ mondegreen follows the player's own clock, so it's usually right on. When it isn
 | **Singer** | The headphone blob in the Sticker Singer look. |
 | **Song tag** | The small label with what's playing. |
 | **Hide after pause** | Hides the lyrics 5 s, 15 s or 1 min after the music pauses, or never. |
-| **Start with Windows** | Starts mondegreen when you sign in. |
+| **Start with Windows** | Starts mondegreen a few seconds after you sign in, so it stays out of the way while Windows starts up. Works for the portable exe too. |
 | **60 or 30 fps** | *Silky 60* or *Battery 30*. The overlay never draws faster than this. |
 
 ## Where settings live

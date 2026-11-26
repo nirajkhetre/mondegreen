@@ -12,7 +12,7 @@ Any player that shows up in the Windows media flyout (the box that appears when 
 Free and open source under the MIT licence: no account, ads or analytics. See [Privacy](Privacy) for exactly what it sends.
 
 ### Does it slow my PC down?
-The overlay is capped at 60 fps (30 if you choose), costs about half of one CPU core while animating, and nearly nothing while hidden. Listen mode is heavier because it's full-screen WebGL.
+Until music plays, mondegreen is only a tray icon and a small reader: the overlay window isn't even created. Once it is, it's capped at 60 fps (30 if you choose), costs about half of one CPU core while animating, and nearly nothing while hidden. Listen mode is heavier because it's full-screen WebGL.
 
 ## Troubleshooting
 

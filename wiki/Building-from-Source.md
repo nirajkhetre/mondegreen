@@ -26,6 +26,8 @@ npm start
 | `npm start -- --peek --demo` | Plays a built-in demo song and saves every look to `shots/<look>-a.png` and `-b.png` |
 | `npm start -- --peek --demo --listen` | Opens listen mode and saves every scene to `shots/scene-<name>-a.png` and `-b.png` |
 | `npm start -- --peek --demo --listen --scene=texts` | One scene, plus a burst of six frames |
+| `npm start -- --peek --demo --look=velocity` | One overlay look, plus a burst of twelve frames to judge its motion |
+| `npm start -- --metrics` | Logs how long startup took, then every 10 s the memory and CPU of each of mondegreen's processes |
 
 To pretend a song is playing without any music (real lyrics are fetched):
 

@@ -7,7 +7,7 @@
 **Word-by-word lyrics that sing along on top of your screen while you work, move with the beat of the song, and turn into a full-screen music visualizer when you just want to listen.**
 
 [![Download for Windows](https://img.shields.io/badge/Download-Windows%2010%20%2F%2011-c6ff3d?style=for-the-badge&labelColor=15121c&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI2M2ZmYzZCIgZD0iTTMgNWw3LTF2N0gzem04LTFsMTAtMnY5SDExek0zIDEzaDd2N2wtNy0xem04IDBoMTB2OWwtMTAtMnoiLz48L3N2Zz4=)](https://github.com/nirajkhetre/mondegreen/releases/latest)
-[![Version 0.4.0](https://img.shields.io/badge/version-0.4.0-15121c?style=for-the-badge&labelColor=f3eee4)](https://github.com/nirajkhetre/mondegreen/releases)
+[![Version 0.5.0](https://img.shields.io/badge/version-0.5.0-15121c?style=for-the-badge&labelColor=f3eee4)](https://github.com/nirajkhetre/mondegreen/releases)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-15121c?style=for-the-badge&labelColor=ff5fae)](LICENSE)
 [![Free, no account](https://img.shields.io/badge/free-no%20login%20%C2%B7%20no%20ads-15121c?style=for-the-badge&labelColor=ffd23f)](#privacy)
 
@@ -23,7 +23,7 @@
 
 - **Synced to the word, not just the line.** Every word lights up the moment it's sung, from word-timed karaoke lyrics, so you never lose your place.
 - **It feels the beat.** A beat tracker listens to your speakers and locks onto the tempo, so the lyrics bounce, slam and glow *on* the beat instead of reacting late.
-- **Out of your way.** A click-through overlay that floats above every window, hides a few seconds after the music pauses, and costs about half of one CPU core while animating.
+- **Out of your way.** Until something plays, it's just a tray icon. Then a click-through overlay floats above every window, hides a few seconds after the music pauses, and costs about half of one CPU core while animating.
 - **No account, no setup.** It reads what's playing from Windows itself. There's no Spotify login, no API key and no Premium needed.
 - **Seventeen overlay looks and ten full-screen scenes**, coloured from each song's album art.
 - **Works with Spotify and YouTube** (in your browser), and any player that shows up in the Windows media controls.
@@ -32,8 +32,8 @@
 
 | | File | For |
 |---|---|---|
-| **Installer** | [`mondegreen-setup-0.4.0.exe`](https://github.com/nirajkhetre/mondegreen/releases/latest) | Most people. Adds Start menu and desktop shortcuts; uninstall from Windows Settings. |
-| **Portable** | [`mondegreen-portable-0.4.0.exe`](https://github.com/nirajkhetre/mondegreen/releases/latest) | No install. Run it from anywhere, even a USB stick. |
+| **Installer** | [`mondegreen-setup-0.5.0.exe`](https://github.com/nirajkhetre/mondegreen/releases/latest) | Most people. Adds Start menu and desktop shortcuts; uninstall from Windows Settings. |
+| **Portable** | [`mondegreen-portable-0.5.0.exe`](https://github.com/nirajkhetre/mondegreen/releases/latest) | No install. Run it from anywhere, even a USB stick. |
 
 **Needs:** Windows 10 or 11 (64-bit). Nothing else: PowerShell 5.1 ships with Windows.
 

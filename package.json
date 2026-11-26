@@ -1,7 +1,7 @@
 {
   "name": "mondegreen",
   "productName": "mondegreen",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Synced lyrics overlay for Windows: word-by-word lyrics on top of your screen for Spotify and YouTube, moving with the beat, plus a full-screen listen mode.",
   "keywords": [
     "lyrics",
@@ -83,6 +83,10 @@
     },
     "portable": {
       "artifactName": "mondegreen-portable-${version}.${ext}"
-    }
+    },
+    "electronLanguages": [
+      "en-US"
+    ],
+    "compression": "maximum"
   }
 }

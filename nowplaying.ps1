@@ -14,7 +14,7 @@ $Props = [Type]"${ns}MediaProperties, Windows.Media.Control, ContentType=Windows
 $mgr = Await ($Mgr::RequestAsync()) $Mgr
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 
-$tick = 0; $meta = $null; $metaFor = ''; $end = -1; $last = ''
+$tick = 0; $meta = $null; $metaFor = ''; $end = -1; $last = ''; $quiet = 0
 while ($true) {
   $tick++
   if ($Parent -and $tick % 25 -eq 0 -and -not (Get-Process -Id $Parent -ErrorAction SilentlyContinue)) { exit }
@@ -33,8 +33,11 @@ while ($true) {
         at = $t.LastUpdatedTime.ToUnixTimeMilliseconds(); playing = ($s.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing')
       }
       $line = $o | ConvertTo-Json -Compress
+      if ($o.playing) { $quiet = 0 }
     }
   } catch { $line = '{}' }
   if ($line -ne $last) { $last = $line; $line }
-  Start-Sleep -Milliseconds 200
+  # after 10 s with nothing playing, check less often (a song that starts is still picked up within 0.6 s)
+  $quiet++
+  Start-Sleep -Milliseconds $(if ($quiet -gt 50) { 600 } else { 200 })
 }
