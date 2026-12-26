@@ -1,32 +1,22 @@
-<p align="center"><img src="https://raw.githubusercontent.com/nirajkhetre/mondegreen/main/docs/img/banner.png" width="100%" alt="mondegreen: synced lyrics overlay for Spotify and YouTube on Windows"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/nirajkhetre/mondegreen/main/docs/img/banner.png" width="100%" alt="mondegreen: word-by-word lyrics for Spotify on your Windows desktop"></p>
 
 # mondegreen wiki
 
-**mondegreen** is a free, open-source **synced lyrics overlay for Windows**. While Spotify or YouTube plays, word-by-word lyrics float on top of your screen, light up the moment each word is sung, and move on the beat of the song. Press `Ctrl` `Alt` `F` and the lyrics take over the whole screen as a lyrics visualizer.
+**mondegreen** is a free, open-source **synced lyrics overlay for Windows**. While Spotify or YouTube plays, the words of the song float on your desktop and light up as they're sung. Press `Ctrl` `Alt` `F` and they fill the whole screen.
 
 A *mondegreen* is a misheard lyric. This app is the fix.
 
-## Start here
+<img src="https://raw.githubusercontent.com/nirajkhetre/mondegreen/main/docs/img/desk.webp" width="100%" alt="The lyrics floating over a desktop with a code editor and a document">
 
 | Page | What's in it |
 |---|---|
-| [Installation](Installation) | Installer or portable exe, SmartScreen, updating, uninstalling |
-| [Getting started](Getting-Started) | Your first song in under a minute |
-| [Overlay looks](Overlay-Looks) | All 17 looks and who each one is for |
-| [Listen mode](Listen-Mode) | The 10 full-screen scenes and their controls |
-| [Settings and sync](Settings-and-Sync) | Placement, size, colour, tap-to-sync, Bluetooth delay |
+| [Installation](Installation) | Installer or portable app, the Windows warning, updating, uninstalling |
+| [Getting started](Getting-Started) | Your first song |
+| [Desktop looks](Overlay-Looks) | All 12 looks, moving |
+| [Full screen](Listen-Mode) | The 8 scenes and the player |
+| [Settings and timing](Settings-and-Sync) | Placement, size, colour, Bluetooth, tapping in time |
 | [Keyboard shortcuts](Keyboard-Shortcuts) | Every shortcut on one page |
-| [FAQ and troubleshooting](FAQ-and-Troubleshooting) | No lyrics, wrong timing, nothing shows, resetting |
-| [How it works](How-It-Works) | Now playing, lyrics, beat tracking and drawing, in depth |
-| [Building from source](Building-from-Source) | Run, test, capture screenshots, build the exe |
+| [FAQ and troubleshooting](FAQ-and-Troubleshooting) | No lyrics, wrong timing, nothing shows |
+| [How it works](How-It-Works) | Now playing, lyrics, the beat and the drawing |
+| [Building from source](Building-from-Source) | Run, test, film the looks, build the app |
 | [Privacy](Privacy) | Exactly what leaves your PC (very little) |
-
-## At a glance
-
-- **Word-by-word sync** from word-timed karaoke lyrics, with line-synced lyrics as a fallback.
-- **Beat-locked motion** from a beat tracker that listens to your speakers.
-- **17 overlay looks** and **10 full-screen scenes**, coloured from each song's album art.
-- **No login, no Premium, no API key.** It reads what's playing from the Windows media controls.
-- **Windows 10 and 11**, 64-bit. Installer or portable exe.
-
-[Download the latest release](https://github.com/nirajkhetre/mondegreen/releases/latest) · [Website](https://nirajkhetre.github.io/mondegreen/) · [Report a bug](https://github.com/nirajkhetre/mondegreen/issues)

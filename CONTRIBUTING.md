@@ -1,144 +1,93 @@
 # Contributing to mondegreen
 
-Thanks for helping. The most fun way in is to **make your own look** for the overlay, or your own **full-screen scene**. Both are small and self-contained, and this guide walks through each with an example that has been tested.
+Thanks for helping. The most fun way in is to **make your own look**. This guide walks through one that has been tested.
 
-- **Found a bug or something feels off** (lyrics early or late, the beat drifting, high CPU)? [Open an issue](https://github.com/nirajkhetre/mondegreen/issues) with your Windows version, the player, and the song.
+- **Found a bug or something feels off** (words early or late, the beat drifting, a stutter)? [Open an issue](https://github.com/nirajkhetre/mondegreen/issues) with your Windows version, the player, and the song.
 - **Setup:** `npm install`, then `npm start`. See [Building from source](https://github.com/nirajkhetre/mondegreen/wiki/Building-from-Source).
 
-## Make your own look
+## What a look is
 
-A look is mostly **one CSS block**. The engine builds the same elements for every look and, each frame, sets a few CSS variables; your CSS turns them into motion. You never write a frame loop.
+A look decides three things: how a line **arrives**, how its words show that they're **sung**, and how the line **leaves**. The engine does the rest: it finds the line, breaks it to fit, gives every word its time and draws the frames.
 
-### What you style
+Two rules make a look belong here:
 
+1. **Nothing behind the words.** People work under them. Letters carry their own thin edge or shadow, so they read on a white page and on a dark game.
+2. **The line itself moves.** Colouring words as they're sung isn't enough. Think about what the line *is* (ink, foil, a ribbon) and let it arrive and leave like that.
+
+## Example: Hinge
+
+Letters hang from a rail and swing down one after the other, then drop off.
+
+**1. Name it** in `looks.js`, under `LOOKS`. The tray, the window and the shortcut read this list.
+
+```js
+    hinge: ['Hinge', 'Letters swing down from a rail, one after the other.'],
 ```
-.mg[data-style=<your-id>]          the stage (classes: h-left/center/right, v-top/mid/bottom, playing, paused, has-art)
-  .words                           the box around everything
-    .tag                           "now singing" label
-    .prev .pl                      lines already sung (hidden unless you show them)
-    .lines .line                   the current line (.alt on every other line, .out while leaving, .dots in a gap)
-      .w                           one word  (.sung once started, .on while being sung, .last = latest sung)
-        .c                         one letter (for per-letter looks)
-    .next .nl                      the next line
-    .dot                           the three dots shown during instrumental gaps
+
+**2. Move it** in `engine.js`, under `MOVES`:
+
+```js
+    // letters hang from a rail: they swing down one by one, and drop off again
+    hinge: { split: true, last: 800,
+      in: (u, t, c) => { const k = spring(t - u.at * Math.min(320, c.room * 0.6), c.big ? 1.1 : 1.7, 0.5); return k <= 0 ? null : [`perspective(420px) rotateX(${(-90 * (1 - k)).toFixed(1)}deg)`, clamp(k * 3)] },
+      out: (u, t) => { const k = clamp((t - u.at * 180) / 360); return k >= 1 ? null : [`translateY(${(90 * k * k).toFixed(1)}px) rotate(${(u.tilt * 9 * k).toFixed(1)}deg)`, 1 - k * k] } },
 ```
 
-### The variables you get
+and give it the widest a line may be, in pixels, in `ROOM`:
+
+```js
+  const ROOM = { island: 460, poster: 760, hinge: 640 }
+```
+
+**3. Dress it** at the end of `styles.css`:
+
+```css
+.mg[data-style=hinge] .line { font-size: calc(42px * var(--fs)); font-weight: 780; line-height: 1.2; color: #a9acb2; text-shadow: 0 0 2px #15171a, 0 1px 2px #15171a, 0 2px 8px rgb(0 0 0 / .4) }
+.mg[data-style=hinge] .c { transform-origin: 50% 0 }
+.mg[data-style=hinge] .w { translate: 0 calc(-3px * var(--hop)) }
+.mg[data-style=hinge] .w.sung { color: var(--sung) }
+.mg[data-style=hinge] .w.on { color: var(--accent) }
+```
+
+**4. See it:** `npm start -- --peek --demo --look=hinge` plays a made-up song and saves a burst of frames to `shots/`. Quit your running copy first; only one runs at a time.
+
+### What `in` and `out` get
+
+`in(u, t, c, p)` and `out(u, t, c)` are called every frame for every piece. Return `[transform, opacity]`, or `null` for "not there".
+
+| | |
+|---|---|
+| `u` | the piece: a letter with `split: true`, else a word. `u.at` is where it stands in the line (0 to 1), `u.i` its word, `u.t` when that word is sung, `u.tilt` a small steady tilt |
+| `t` | milliseconds since the line arrived (`in`) or started to leave (`out`) |
+| `p` | where the song is, in milliseconds |
+| `c.room` | how much time there is before the next line. Use it: a fast verse needs quick moves |
+| `c.big` | a new part of the song begins. Make this one special |
+| `c.chorus`, `c.amp` | the chorus; how loud it is |
+
+`spring(t, hz, damping)`, `out`, `soft`, `clamp` and `mix` are there for the motion.
+
+### What CSS gets
 
 | Variable | On | Meaning |
 |---|---|---|
-| `--kick` | `.mg` | 0..1, spikes on every beat |
-| `--phase` | `.mg` | 0..1, how far through the current beat |
-| `--bib` | `.mg` | which beat of the bar, 0..3 (step sequences, alternating moves) |
-| `--energy`, `--vocal` | `.mg` | loudness and voice presence, 0..1 |
-| `--punch` | `.mg` | the user's *beat punch* setting; multiply your beat motion by it |
-| `--accent` | `.mg` | the colour from the album art |
-| `--p` | `.w` | 0..1 through the word while it's sung (1 once sung) |
-| `--in` | `.w` | 0..1 springy entrance when the line appears |
-| `--hop` | `.w` | 0→1→0 in 340 ms right when the word is sung |
-| `--age` | `.w` | 0..1 over 420 ms after the word is sung |
-| `--i`, `--n`, `--rot` | `.w` | word index, letter count, a stable random tilt |
-| `--r1`, `--r2`, `--r3` | `.c` | three stable random numbers per letter |
+| `--kick`, `--phase` | `.mg` | jumps to 1 on every beat and fades; 0 to 1 through the beat |
+| `--energy`, `--chorus` | `.mg` | how loud it is; 0 to 1 while the chorus plays |
+| `--punch` | `.mg` | the user's *Beat* setting; multiply beat motion by it |
+| `--accent`, `--deep` | `.mg` | the song's colour, light and strong |
+| `--hop` | `.w` | 0 to 1 and back, right when the word is sung |
+| `--ws` | `.w` | how wide the word should be (long held words are wider); use it as `font-stretch` |
 
-**Performance rule:** don't use CSS `animation` or `transition` for things that move every frame. Read the variables instead; they're updated by a capped 60 fps loop. CSS animations run at the screen's full refresh rate (144 Hz on many laptops) and cost a lot in a transparent window.
+A word has the class `sung` once it started, and `on` while it's being sung.
 
-### Example: Highlighter
+**Keep it cheap.** Move things with `transform` and `opacity`. Don't use CSS animations for anything that runs all the time: they run at the screen's full rate, and a transparent window costs a full copy per frame.
 
-A marker sweeps behind each word as it's sung, on a paper card.
+## Looks that need more than letters
 
-**1. Add the CSS** at the end of `styles.css`:
-
-```css
-/* ── Highlighter: a marker sweeps behind each word as it's sung, on a paper card ── */
-.mg[data-style=highlighter] .words { padding: 14px 24px 16px; background: #fffdf5; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 6px 6px 0 var(--ink); }
-.mg[data-style=highlighter] .line { font-size: 44px; font-weight: 760; line-height: 1.2; }
-.mg[data-style=highlighter] .w { color: #9a94a0; opacity: var(--in);
-  background: linear-gradient(90deg, var(--accent) calc(var(--p) * 100%), transparent 0) 0 78% / 100% 42% no-repeat;
-  translate: 0 calc((1 - var(--in)) * 10px - var(--hop) * 6px); }
-.mg[data-style=highlighter] .w.sung { color: var(--ink); }
-.mg[data-style=highlighter] .w.on { scale: calc(1 + .04 * var(--kick) * var(--punch)); }
-.mg[data-style=highlighter] .next { font-size: 20px; font-weight: 500; color: #6d6676; margin-top: 4px; }
-```
-
-**2. Register it** in two lists:
-
-- `main.js`: add `'highlighter'` to `STYLES`.
-- `settings.js`: add a card to `LOOKS`:
-  ```js
-  highlighter: ['Highlighter', 'A marker sweeps behind each word as it’s sung.', ['focus']],
-  ```
-  The vibes are `main`, `cute`, `artsy`, `retro` and `focus`.
-
-**3. See it:** `npm start -- --peek --demo` plays a demo song and saves every look to `shots/<look>-a.png`. Or run `npm start`, open settings with `Ctrl` `Alt` `O`, and pick your look.
-
-## Make your own full-screen scene
-
-A scene is a **fragment shader** for the background, plus optional HTML objects, plus CSS for how the lyrics sit.
-
-### Shader inputs
-
-Your shader gets these uniforms, and helpers `hash`, `noise`, `fbm`, `vivid(color)` and `finish(color, p, grain)`. Write the result to `o`.
-
-| Uniform | Meaning |
-|---|---|
-| `uBT` | beats counted so far (2.5 = halfway through the third beat). **Animate on this, not on time.** |
-| `uPhase`, `uBar` | position inside the beat (0..1), bars counted |
-| `uKick`, `uEnergy`, `uLow`, `uHigh` | beat spike and loudness |
-| `uProg` | 0..1 through the song |
-| `uC0` … `uC3` | the cover's deepest shade, then its three strongest hues |
-| `uRes`, `uTime` | resolution and seconds |
-
-The objects' `update(c)` gets `c.bt`, `c.phase`, `c.bar`, `c.bpm`, `c.kick`, `c.energy`, `c.spectrum`, `c.prog`, `c.pos`, `c.dur`, `c.playing` and `c.dt`.
-
-### Example: Pulse
-
-One ring leaves the centre on every beat.
-
-**1. In `scenes.js`**, just above the line `for (const [k, s] of Object.entries(SCENES)) s.frag = FRAG[k]`:
-
-```js
-// ---- Pulse: one ring leaves the centre on every beat ----
-FRAG.pulse = `void main() {
-  vec2 p = (gl_FragCoord.xy - .5 * uRes) / uRes.y;
-  float r = length(p), t = fract(uBT);            // t: how far we are through the current beat, 0..1
-  float ring = smoothstep(.025, 0., abs(r - t * .9));
-  vec3 col = mix(uC0, uC1, smoothstep(.95, 0., r)) * (.35 + .4 * uKick);
-  col += vivid(uC2) * ring * (1. - t);
-  o = vec4(finish(col, p, .03), 1.);
-}`
-SCENES.pulse = {
-  name: 'Pulse', who: 'minimal, any tempo',
-  mount(root) {
-    const dots = beatDots(), foot = el('<div class="pulse-foot"></div>')
-    foot.append(dots.e); root.append(foot)
-    return { update: dots.update }
-  },
-}
-```
-
-`mount` can also return `title(d)` (new song) and `art(url)` (new cover). Add `word: true` to show one giant word at a time.
-
-**2. In `listen.html`**, inside `<style>`, set how the lyrics sit (the stage's look id is `fs-<scene>`):
-
-```css
-.pulse-foot { position: absolute; left: 50%; bottom: 10vh; translate: -50% 0; }
-.mg[data-style=fs-pulse] { align-items: center; justify-content: center; padding: 0 16vw; }
-.mg[data-style=fs-pulse] .words { text-align: center; }
-.mg[data-style=fs-pulse] .line { font-size: 3.4vw; font-weight: 800; line-height: 1.15; color: rgba(255, 255, 255, .3); }
-.mg[data-style=fs-pulse] .w.sung { color: #fff; }
-.mg[data-style=fs-pulse] .next { font-size: 1.3vw; color: rgba(255, 255, 255, .45); margin-top: 1.5vh; }
-```
-
-**3. Register it:** add `'pulse'` to `SCENES` in `main.js`, and a swatch to `SCENE_CARDS` in `settings.js`:
-
-```js
-pulse: ['Pulse', 'minimal', 'radial-gradient(circle, transparent 0 30%, #c6ff3d 31% 33%, transparent 34%), #120e1c'],
-```
-
-**4. See it:** `npm start -- --peek --demo --listen --scene=pulse` saves frames to `shots/scene-pulse-*.png` and prints any shader error. In the app, press `S` in listen mode to cycle scenes.
+Wave, Motion, Pen and Subtitle draw on a canvas in `flat.js`; Balloon, Ribbon and Dust are things in space in `solid.js`; Liquid, and the scenes Rain, Sunlight and Record, are light and matter in `matter.js`. Each has a table of kinds at the top and a comment on what it does. If you have an idea for one of those, or for a full-screen scene (`scenes.js`), open an issue first and we'll find the best place for it.
 
 ## Before you open a pull request
 
 - `npm test` passes.
-- Attach a screenshot (from `shots/`) of your look or scene.
-- One look or scene per pull request, with its name and the vibe it's for.
+- Try your look on a wall, a white page and code (**Look → Try it on**), with a long line, and with a song in another script such as Hindi or Japanese.
+- Film it: `npm run film -- hinge` (needs ffmpeg), and attach the `.webp`.
+- One look per pull request.

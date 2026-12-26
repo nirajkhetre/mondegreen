@@ -1,191 +1,274 @@
-// The settings window: live previews of every look, and every control applies to the real overlay at once.
-const { ipcRenderer } = require('electron')
+// The window: one 3D page (bounce.js) behind five views. Now shows the song being sung; Look and Place travel to a
+// display lying on the same page, where the real overlay plays live; Timing goes down next to the ball.
+// Every control applies to the overlay on the desktop at once.
+const { LOOKS, SCENES } = require('./looks')
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]
 const set = patch => ipcRenderer.send('set', patch)
-// name, what it does, and the kinds of people it's for (the vibe chips filter by these)
-const LOOKS = {
-  sticker: ['Sticker Singer', 'A headphone blob sings along; words pop and pump on the kick.', ['cute']],
-  island: ['Island', 'A black notch that stretches to fit every line. Album art spins.', ['focus']],
-  poster: ['Poster Slam', 'Kinetic type: each word slams in on its own sticker.', ['main', 'artsy']],
-  wave: ['Wave Riders', 'Letters surf a wave that rolls once per beat, spectrum underneath.', ['main']],
-  gravity: ['Gravity', 'Words drop from the sky as they’re sung, bounce, and hop on every beat.', ['main', 'cute']],
-  zine: ['Zine', 'A ransom-note collage: every letter cut from a different magazine.', ['artsy', 'main']],
-  flap: ['Split-Flap', 'A departures board. Every tile spins through letters, then lands.', ['retro']],
-  thread: ['Text Thread', 'The song texts you, one bubble per line, typing dots between.', ['cute']],
-  label: ['Label Maker', 'Each word punched onto its own strip of tape as it’s sung.', ['artsy', 'retro']],
-  neon: ['Neon Sign', 'Dark glass tubes that flicker on the moment they’re sung.', ['retro', 'focus']],
-  silk: ['Silk', 'A soft light sweeps through each word. Calm, for deep focus.', ['focus']],
-  terminal: ['Terminal', 'Typed out at the singer’s pace, cursor blinking on the beat.', ['retro', 'focus']],
-  velocity: ['Velocity', 'A velocity edit: each word slams in, splits RGB and shakes on the kick.', ['main']],
-  editorial: ['Editorial', 'A magazine spread: bold caps meet serif italics, outlines fill as sung.', ['artsy', 'focus']],
-  singalong: ['Sing-Along', 'Follow the bouncing ball: it lands on every beat, word to word.', ['cute', 'main']],
-  sequencer: ['Sequencer', 'A drum machine: 16 steps a bar, sung words light up as pressed pads.', ['retro', 'focus']],
-  sidechain: ['Sidechain', 'The mix pumps: every kick ducks the line, then it swells back.', ['main']],
-}
-const VIBES = { all: 'Everything', main: 'Main character', cute: 'Soft & cute', artsy: 'Artsy chaos', retro: 'Retro nerd', focus: 'Deep focus' }
-const SWATCHES = ['#c6ff3d', '#ff5fae', '#6b93ff', '#ffd23f', '#3dffc0', '#ff8a3d', '#b892ff']
-let S, displays = [], state = {}, accent = '#c6ff3d'
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+const page = Bounce($('#page'))
+const stage = Stage($('#fit>div'))
+const SWATCHES = ['#f5f4f0', '#ff9d8a', '#f2b45c', '#9fd07f', '#7fcfc6', '#8fbcf5', '#bda9f2']
+let S, displays = [], view = '', kind = 'desk', accent = Stage.HOME, placing = false
 
-// ---- live previews: the real stage, fed a demo song ----
-const previews = []
-function preview(screen, style) {
-  const fit = screen.querySelector('.fit') || screen.appendChild(Object.assign(document.createElement('div'), { className: 'fit' }))
-  const st = Stage(fit)
-  new ResizeObserver(() => { fit.style.transform = `scale(${screen.clientWidth / 1120})` }).observe(screen)
-  st.lyrics(Stage.demo)
-  const p = { st, style }
-  previews.push(p)
-  return p
+// ---- where the camera stands for each view ----
+const CAMERA = {
+  now: { x: 0, pitch: 47, dist: 20, turn: 0, aimZ: -1.5, zoom: 4.25, panX: 0, panY: -0.02, far: 5 },
+  look: { x: 19, pitch: 90, dist: 24, turn: 0, aimZ: -1.2, zoom: 4, panX: 0, panY: 0.2 },
+  place: { x: 19, pitch: 90, dist: 24, turn: 0, aimZ: -1.2, zoom: 4, panX: 0, panY: 0.2 },
+  timing: { x: 0, pitch: 27, dist: 17, turn: -20, aimZ: -0.9, zoom: 4.0, panX: 0, panY: 0.02, far: 2.9 },
+  options: { x: 0, pitch: 58, dist: 27, turn: 12, aimZ: -1, zoom: 4, panX: 0.62, panY: -0.42, far: 2.4 },
 }
-const big = preview($('#big'), null)
-for (const [v, label] of Object.entries(VIBES)) {
-  const c = document.createElement('button'); c.className = 'key small' + (v === 'all' ? ' on' : ''); c.textContent = label
-  c.onclick = () => { $$('#vibes .key').forEach(x => x.classList.toggle('on', x === c)); $$('.look').forEach(b => b.hidden = v !== 'all' && !LOOKS[b.dataset.look][2].includes(v)) }
-  $('#vibes').append(c)
+const VIEWS = Object.keys(CAMERA)
+const flat = () => view === 'look' || view === 'place' // straight down on the display
+function go(v, jump) {
+  if (v === view) return
+  view = v
+  $$('section').forEach(s => s.classList.toggle('on', s.id === v))
+  $$('nav button').forEach(b => { const on = b.dataset.view === v; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on) Object.assign($('nav i').style, { width: `${b.offsetWidth - 32}px`, transform: `translateX(${b.offsetLeft + 16}px)` }) })
+  document.body.classList.toggle('placing', v === 'place')
+  if (page) page.hot = null
+  document.body.style.cursor = ''
+  if (flat()) page?.lean(0, 0)
+  page?.look(CAMERA[v], jump); aim(); room(); thumbs()
 }
-for (const [k, [name, about]] of Object.entries(LOOKS)) {
-  const b = document.createElement('button')
-  b.className = 'look'; b.dataset.look = k
-  b.innerHTML = `<div class="screen dark"></div><div class="meta"><b></b><p></p></div>`
-  b.querySelector('b').textContent = name; b.querySelector('p').textContent = about
-  b.onclick = () => set({ style: k })
-  $('#looks').append(b)
-  const p = preview(b.querySelector('.screen'), k)
-  b.onmouseenter = () => { p.live = true }
-  b.onmouseleave = () => { p.live = false; still(p) }
+// the display fills the room there is between the top bar and the controls
+function aim() {
+  if (!page) return
+  if (!flat()) return page.look({ zoom: CAMERA[view].zoom * Math.min(1, (innerHeight - 280) / 480) }) // text keeps its size in a small window, so the words make room
+  const W = innerWidth, H = innerHeight, d = display(), top = view === 'look' ? 122 : 92, bottom = 226, h = Math.min(H - top - bottom, (W - 128) * d.h / d.w)
+  const k = Math.min(1, W / H / 1.45), one = 24 - 0.3 // distance from the lens to the glass
+  page.look({ zoom: h / H * 2 * one / page.screen.h / k, panY: 1 - (top + h / 2) / H * 2, aimZ: page.screen.z })
+  const w = h * d.w / d.h
+  for (const [n, v] of [['--dl', (W - w) / 2], ['--dw', w], ['--db', top + h - 60 + 24]]) document.documentElement.style.setProperty(n, `${Math.round(v)}px`)
 }
-big.live = true
-// cards hold a still frame (mid-line, mid-beat) and only animate under the mouse: eight live stages cost too much
-function still(p) { const f = Stage.demoFrame(5200); for (let k = 0; k < 50; k++) p.st.frame({ ...f, now: f.now + k * 60, beat: f.beat }) }
-let lastFrame = 0
-;(function tick(now) {
-  requestAnimationFrame(tick)
-  if (now - lastFrame < 32 || !document.hasFocus()) return
-  lastFrame = now
-  const f = Stage.demoFrame(now)
-  for (const p of previews) if (p.live) p.st.frame(f)
-})(0)
-function paintPreviews() {
-  for (const p of previews) {
-    p.st.set({ ...S, style: p.style || S.style, tag: false, ...(p.style ? { x: 0.5, y: 0.5 } : {}) })
-    p.st.accent(accent)
-    if (!p.live) still(p)
+
+// ---- the display ----
+const display = () => displays[S?.display] || displays[0] || { w: 1920, h: 1080 }
+const desk = $('#desk')
+/** Lay the desk exactly over the four corners of the 3D glass (a projective map from its own rectangle). */
+function lay(q) {
+  desk.style.visibility = q ? 'visible' : 'hidden'
+  if (!q) return
+  const W = innerWidth, H = innerHeight, w = desk.offsetWidth, h = desk.offsetHeight
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q.map(([x, y]) => [x * W, y * H])
+  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3, det = dx1 * dy2 - dx2 * dy1
+  const g = (dx3 * dy2 - dx2 * dy3) / det, k = (dx1 * dy3 - dx3 * dy1) / det
+  const m = [(x1 - x0 + g * x1) / w, (y1 - y0 + g * y1) / w, 0, g / w, (x3 - x0 + k * x3) / h, (y3 - y0 + k * y3) / h, 0, k / h, 0, 0, 1, 0, x0, y0, 0, 1]
+  const t = `matrix3d(${m.map(v => +v.toFixed(7)).join()})`
+  if (lay.last === t) return
+  lay.last = t; desk.style.transform = t
+}
+if (page) page.onscreen = lay
+/** The overlay's box on the desk, worked out as the real one is (main.js), and the desk's zoom: close for Look, whole for Place. */
+function room() {
+  if (!S) return
+  const d = display(), H = d.h - 48, w = Math.min(d.w - 8, 1120 * S.size), h = Math.min(H - 8, 330 * S.size), clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+  const x = clamp(S.x * d.w - w / 2, 0, d.w - w), y = clamp(S.y * H - h / 2, 0, H - h)
+  Object.assign($('#fit').style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` })
+  $('#fit>div').style.transform = `scale(${S.size})`; $('#fit>div').style.width = `${w / S.size}px`; $('#fit>div').style.height = `${h / S.size}px`
+  Object.assign($('#guide').style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` })
+  const k = view === 'look' ? Math.max(1, d.w * 0.86 / w) : 1, tx = clamp(d.w / 2 - (x + w / 2) * k, d.w - d.w * k, 0), ty = clamp(d.h / 2 - (y + h / 2) * k, d.h - d.h * k, 0)
+  $('#room').style.transform = `translate(${tx}px,${ty}px) scale(${k})`
+}
+// what's behind the lyrics: a wallpaper in the cover's colours, a document, code
+for (const [i, w] of [1, 92, 98, 71, 0, 95, 88, 97, 40, 0, 93, 96, 62].entries()) $('.sheet').append(el('i', { style: i ? `width:${w}%;${w ? '' : 'background:none'}` : '' }))
+for (const [ind, ...ws] of [[0, 9, 15], [0, 7, 22, 8], [1, 12, 18, 6], [1, 8, 30], [2, 10, 14, 20], [2, 24], [1, 5], [0, 4], [0, 0], [0, 11, 19], [1, 16, 9, 12], [1, 7, 26], [2, 13, 21], [1, 5], [0, 4], [0, 8, 12, 17]])
+  $('.back.code').append(el('div', { style: `display:flex;gap:12px;padding-left:${ind * 34}px` }, ...ws.map((w, j) => el('i', { style: `width:${w}%;opacity:${[.9, .55, .75][j % 3]}` }))))
+
+// ---- pill choices: one white thumb that slides to the chosen one ----
+function thumbs() {
+  for (const g of $$('.seg')) {
+    const on = g.querySelector('[aria-checked=true]'), t = g.querySelector('.thumb')
+    if (!g.offsetWidth) continue
+    Object.assign(t.style, on ? { width: `${on.offsetWidth}px`, transform: `translateX(${on.offsetLeft}px)`, opacity: 1 } : { opacity: 0 })
   }
 }
+const choose = (group, test) => $$(`${group}>button`).forEach(b => { const on = test(b); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1 })
+addEventListener('keydown', e => {
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], g = document.activeElement?.closest?.('.seg,nav')
+  if (step && g) { const all = [...g.querySelectorAll('button')], b = all[(all.indexOf(document.activeElement) + step + all.length) % all.length]; b.focus(); b.click(); e.preventDefault() }
+  if (e.key === 'Escape') ipcRenderer.send('close-prefs')
+  if (view === 'now' && document.activeElement?.tagName !== 'BUTTON' && !document.activeElement?.closest?.('.scrub')) {
+    if (e.key === ' ') { deck.press('toggle'); e.preventDefault() }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') deck.step(e.key === 'ArrowRight' ? 5 : -5)
+  }
+})
 
-// ---- reflect settings in every control ----
+// ---- the song on the page ----
+const live = Live({
+  reports: false, // the overlay owns reports, nudges and taps; this window only shows
+  settings: s => { S = s; render() },
+  accent: c => { accent = c; paint() },
+  palette: () => paint(),
+  track: () => { song(); info() },
+  lyrics: () => { song(); info() },
+  art: () => info(),
+  state: () => deck.state(),
+  skip: dir => { page?.sink(); leave(dir) },
+  wake: () => wake(),
+})
+const deck = Deck($('#deck'), live)
+let clock = null // set while the page shows something that isn't synced to a song: titles, or a hint
+/** With lyrics, the page sings them. Without, it prints the title over and over, and the ball keeps time on it. */
+function song() {
+  const np = live.np
+  const d = live.demo ? Stage.demo : live.data
+  if (d?.lines) { clock = null; return page?.lyrics(d.lines, { timed: d.kind === 'word' }) }
+  const text = !np.title ? ['play a song', 'on Spotify', 'or YouTube'] : live.data === undefined ? [np.title] : [np.title, np.artist].filter(Boolean)
+  clock = { ...Stage.titles(text), at: performance.now() }
+  page?.lyrics(clock.lines, { timed: false })
+}
+// the song's name and cover leave the way you skipped, and the next ones come in from the other side
+const card = $('#song'); let named = null, going = 0
+function leave(dir) {
+  card.style.setProperty('--dir', dir === 'prev' ? -1 : 1); card.classList.add('out')
+  clearTimeout(going); going = setTimeout(() => card.classList.remove('out'), 1500) // it was the same song again
+}
+function picture(url) {
+  const [a, b] = $$('.pic img'), up = a.classList.contains('on') ? a : b, down = up === a ? b : a
+  $('.pic').classList.toggle('none', !url)
+  if (!url || up.src === url) return url || up.classList.remove('on')
+  down.onload = () => { down.classList.add('on'); up.classList.remove('on') }
+  down.src = url
+}
+function info() {
+  const np = live.np, d = live.data, t = np.title || (live.demo ? 'Demo song' : ''), i = live.info || {}
+  const write = () => {
+    $('#npTitle').textContent = t || 'Nothing playing yet'
+    $('#npArtist').textContent = !t ? 'Start a song and the words appear here.' : np.artist || ''
+    $('#npFacts').textContent = !t ? '' : [np.album || i.album, i.year, d === undefined && !live.demo ? 'finding the lyrics' : i.instrumental ? 'instrumental' : d === null ? 'no synced lyrics' : d?.kind === 'line' ? 'timed by line' : ''].filter((x, j, all) => x && x !== t && all.indexOf(x) === j).join('  ·  ')
+    card.title = [i.genre, i.track && i.tracks > 1 && `track ${i.track} of ${i.tracks}`, i.credits?.written && `written by ${i.credits.written.join(', ')}`, i.credits?.produced && `produced by ${i.credits.produced.join(', ')}`, d?.source && `lyrics from ${d.source}, timed by ${d.kind}`].filter(Boolean).join('\n')
+  }
+  const key = live.key || t
+  if (named !== null && key !== named) { // the old name has left (or leaves now); then the new one arrives
+    if (!card.classList.contains('out')) leave('next')
+    clearTimeout(going)
+    going = setTimeout(() => { info.last(); card.classList.add('in'); card.classList.remove('out'); void card.offsetWidth; card.classList.remove('in') }, 170)
+  } else if (!card.classList.contains('out')) write()
+  info.last = write; named = key
+  picture(live.art); deck.state()
+  $('#tapHelp').textContent = live.np.title && d?.lines ? 'Press Tap the moment you hear a line start. It’s remembered for this song.' : 'Play a song with lyrics, then press Tap the moment you hear a line start.'
+  stage.art(live.art); dots()
+}
+function paint() {
+  const t = Stage.tones(accent), p = live?.palette
+  page?.paint({ lit: t.lit, set: t.set })
+  document.documentElement.style.setProperty('--lit', `rgb(${t.lit.map(v => Math.round(v * 255))})`)
+  const wall = (p ? p.slice(1) : [[0.36, 0.40, 0.47], [0.52, 0.47, 0.50], [0.27, 0.31, 0.37]]).map(c => `rgb(${c.map(v => Math.round(Math.min(1, v * 0.85 + 0.05) * 255))})`)
+  wall.forEach((c, i) => $('.back.wall').style.setProperty(`--w${i + 1}`, c))
+  stage.accent(accent)
+}
+
+// ---- every setting, shown ----
 function render() {
-  document.documentElement.style.setProperty('--accent', accent)
-  $('#lookName').textContent = LOOKS[S.style][0]
-  $$('.look').forEach(b => b.classList.toggle('on', b.dataset.look === S.style))
-  for (const [id, v, txt] of [['size', S.size, `${Math.round(S.size * 100)}%`], ['punch', S.punch, S.punch < .25 ? 'barely' : S.punch < .6 ? 'groovy' : S.punch < 1 ? 'punchy' : 'unhinged'],
-    ['delay', S.delay, `${S.delay} ms`]]) {
-    const el = $('#' + id)
-    if (document.activeElement !== el) el.value = v
-    el.style.setProperty('--fill', `${(v - el.min) / (el.max - el.min) * 100}%`)
-    $(`#${id}V`).textContent = txt
-  }
-  $('#colArt').classList.toggle('on', S.colors === 'art'); $('#colPick').classList.toggle('on', S.colors !== 'art')
-  $('#swatches').innerHTML = ''
-  for (const c of SWATCHES) {
-    const b = document.createElement('button'); b.className = 'sw'; b.style.background = c
-    b.classList.toggle('on', S.colors !== 'art' && S.accent === c)
-    b.onclick = () => set({ colors: 'fixed', accent: c })
-    $('#swatches').append(b)
-  }
-  const pick = document.createElement('label'); pick.className = 'sw pick'; pick.title = 'any colour'
-  const inp = document.createElement('input'); inp.type = 'color'; inp.value = S.accent; inp.oninput = () => set({ colors: 'fixed', accent: inp.value })
-  pick.append(inp); $('#swatches').append(pick)
-  $$('[data-opt]').forEach(b => b.classList.toggle('on', !!S[b.dataset.opt]))
-  $$('[data-hide]').forEach(b => b.classList.toggle('on', +b.dataset.hide === S.hideAfter))
-  $$('[data-delay]').forEach(b => b.classList.toggle('on', +b.dataset.delay === S.delay))
-  $('#login').classList.toggle('on', !!S.login)
-  $$('[data-fps]').forEach(b => b.classList.toggle('on', +b.dataset.fps === (S.fps || 60)))
-  $$('.scene').forEach(b => b.classList.toggle('on', b.dataset.scene === (S.scene || 'aurora')))
-  $('#displays').innerHTML = ''
-  if (displays.length > 1) displays.forEach(d => {
-    const b = document.createElement('button'); b.className = 'key small'; b.textContent = `${d.primary ? 'main' : 'screen ' + (d.i + 1)} · ${d.w}×${d.h}`
-    b.classList.toggle('on', S.display === d.i); b.onclick = () => set({ display: d.i }); $('#displays').append(b)
-  })
-  const d = displays[S.display] || displays[0] || { w: 1920, h: 1080 }
-  Object.assign($('#bar').style, { left: `${S.x * 100}%`, top: `${S.y * 93}%`, width: `${Math.min(96, 1120 * S.size / d.w * 100)}%` })
-  paintPreviews()
+  if (!S) return
+  dress()
+  choose('#looks', b => b.dataset.look === S.style); choose('#scenes', b => b.dataset.scene === S.scene)
+  choose('#ears', b => +b.dataset.delay === S.delay); choose('#hides', b => +b.dataset.hide === S.hideAfter); choose('#rates', b => +b.dataset.fps === (S.fps || 60))
+  for (const [id, v] of [['size', S.size], ['punch', S.punch], ['delay', S.delay]]) { const e = $('#' + id); if (document.activeElement !== e || !e.matches(':active')) e.value = v; e.style.setProperty('--p', `${(v - e.min) / (e.max - e.min) * 100}%`) }
+  $('#sizeV').textContent = `${Math.round(S.size * 100)}%`; $('#delayV').textContent = `${S.delay} ms`
+  $$('[data-opt]').forEach(b => b.checked = !!S[b.dataset.opt])
+  const o = S.offsets?.[live?.key] || 0
+  $('#off').textContent = o ? `${(Math.abs(o) / 1000).toFixed(1)} s ${o > 0 ? 'earlier' : 'later'}` : 'As timed'
+  names(); dots(); room(); thumbs()
 }
-function renderState() {
-  const s = state
-  $('#npTitle').textContent = s.title || 'Nothing playing'
-  $('#npArtist').textContent = s.title ? s.artist : 'play a song on Spotify (or YouTube) and it shows up here'
-  if (s.art) $('#npArt').src = s.art; else $('#npArt').removeAttribute('src')
-  const badge = $('#npBadge')
-  badge.className = 'badge ' + (s.found === 'yes' ? (s.kind === 'word' ? 'word' : '') : s.found === 'no' ? 'no' : '')
-  badge.textContent = !s.title ? 'waiting' : s.found === 'looking' ? 'finding lyrics…' : s.found === 'no' ? 'no synced lyrics'
-    : `${s.kind === 'word' ? 'word-synced' : 'line-synced'} · ${s.source}`
-  const o = s.offset || 0
-  $('#off').textContent = `${o > 0 ? '+' : o < 0 ? '−' : '±'}${Math.abs(o / 1000).toFixed(2)}s`
-  if (s.accent && s.accent !== accent) { accent = s.accent; render() }
+const dress = () => stage.set({ ...S, tag: false })
+function names() {
+  const [n, about] = kind === 'full' ? SCENES[S.scene] || SCENES.page : LOOKS[S.style] || LOOKS.bounce
+  $('#lookName').textContent = n; $('#lookAbout').textContent = about
+  $('#looks').hidden = kind === 'full'; $('#scenes').hidden = $('#go2').hidden = kind !== 'full'; $('#deskSide').hidden = kind === 'full'
+  desk.classList.toggle('scenes', kind === 'full' && view === 'look')
+  if (kind === 'full') $('#shot').src = `assets/scenes/${S.scene in SCENES ? S.scene : 'page'}.jpg`
+  choose('#kind', b => b.dataset.kind === kind)
+}
+for (const [k, [n]] of Object.entries(LOOKS)) $('#looks').append(el('button', { textContent: n, role: 'radio', onclick: () => set({ style: k }) }))
+Object.keys(LOOKS).forEach((k, i) => { $$('#looks>button')[i].dataset.look = k })
+for (const [k, [n]] of Object.entries(SCENES)) { const b = el('button', { textContent: n, role: 'radio', onclick: () => set({ scene: k }) }); b.dataset.scene = k; $('#scenes').append(b) }
+
+// colour: from the cover, or one of a few that sit well on anything, or any
+const swatches = {}
+{
+  const add = (key, title, style, click) => { const b = el('button', { title, ariaLabel: title, onclick: click }); b.style.setProperty('--c', style); $('#colors').append(b); return swatches[key] = b }
+  add('art', 'From the album cover', '#c9ced4', () => set({ colors: 'art' })).classList.add('art')
+  for (const c of SWATCHES) add(c, 'Always this colour', c, () => set({ colors: 'fixed', accent: c }))
+  const inp = el('input', { type: 'color', oninput: () => set({ colors: 'fixed', accent: inp.value }) }); swatches.any = el('label', { title: 'Any colour' }, inp); $('#colors').append(swatches.any)
+  for (const [k, title, c] of [['wall', 'Wallpaper', 'linear-gradient(135deg,#7d8694,#b59f9a)'], ['doc', 'A document', '#fff'], ['code', 'Code', '#1b1e24']]) {
+    const b = el('button', { title, ariaLabel: title, onclick: () => { $$('.back').forEach(x => x.classList.toggle('on', x.classList.contains(k))); $$('#backs button').forEach(x => x.classList.toggle('on', x === b)) } })
+    b.style.background = c; b.classList.toggle('on', k === 'wall'); $('#backs').append(b)
+  }
+}
+function dots() {
+  if (!S) return
+  const fixed = S.colors !== 'art', known = SWATCHES.includes(S.accent)
+  for (const [k, b] of Object.entries(swatches)) b.classList.toggle('on', k === 'art' ? !fixed : fixed && (k === 'any' ? !known : S.accent === k))
+  swatches.art.style.backgroundImage = live?.art ? `url("${live.art}")` : ''
 }
 
 // ---- controls ----
-$('#size').oninput = e => set({ size: +e.target.value })
-$('#punch').oninput = e => set({ punch: +e.target.value })
-$('#delay').oninput = e => set({ delay: +e.target.value })
+$$('nav button').forEach(b => b.onclick = () => go(b.dataset.view))
+$$('#kind button').forEach(b => b.onclick = () => { kind = b.dataset.kind; names(); thumbs() })
+for (const id of ['size', 'punch', 'delay']) $('#' + id).oninput = e => set({ [id]: +e.target.value })
 $$('[data-delay]').forEach(b => b.onclick = () => set({ delay: +b.dataset.delay }))
 $$('[data-hide]').forEach(b => b.onclick = () => set({ hideAfter: +b.dataset.hide }))
-$$('[data-opt]').forEach(b => b.onclick = () => set({ [b.dataset.opt]: !S[b.dataset.opt] }))
-$$('[data-nudge]').forEach(b => b.onclick = () => ipcRenderer.send('nudge', +b.dataset.nudge))
-$('#reset').onclick = () => ipcRenderer.send('nudge', -(state.offset || 0))
-$('#tap').onclick = e => { ipcRenderer.send('tap'); e.currentTarget.classList.remove('hit'); void e.currentTarget.offsetWidth; e.currentTarget.classList.add('hit') }
-$('#colArt').onclick = () => set({ colors: 'art' })
-$('#colPick').onclick = () => set({ colors: 'fixed' })
-$('#login').onclick = () => set({ login: !S.login })
 $$('[data-fps]').forEach(b => b.onclick = () => set({ fps: +b.dataset.fps }))
-$('#place').onclick = () => ipcRenderer.send('move', true)
-$('#go').onclick = () => ipcRenderer.send('listen', true)
-// listen-mode scenes as little painted swatches of their worlds
-const SCENE_CARDS = {
-  aurora: ['Aurora', 'any mood', 'radial-gradient(circle at 30% 30%, #ff7ab8, transparent 55%), radial-gradient(circle at 75% 70%, #6b8cff, transparent 60%), #2a1846'],
-  drive: ['Midnight Drive', 'retro', 'linear-gradient(transparent 52%, #ff3fa4 53%, transparent 54%), repeating-linear-gradient(90deg, transparent 0 14px, rgba(80,230,255,.7) 15px 16px) bottom / 100% 45% no-repeat, radial-gradient(circle at 50% 42%, #ffd65a 16%, transparent 17%), linear-gradient(#1b0b3a, #ff5fa8 50%, #12062a 51%)'],
-  rave: ['Rave', 'party', 'repeating-conic-gradient(from 160deg at 50% 110%, transparent 0 7deg, rgba(120,255,200,.85) 7.5deg 8.5deg, transparent 9deg 18deg, rgba(255,80,200,.85) 18.5deg 19.5deg, transparent 20deg 26deg) , #07050d'],
-  lounge: ['Vinyl Lounge', 'cozy', 'radial-gradient(circle at 34% 55%, #111 0 22%, #2b2b2e 23% 24%, #111 25% 34%, transparent 35%), radial-gradient(circle at 80% 20%, rgba(255,170,90,.7), transparent 50%), #2b170d'],
-  cosmos: ['Cosmos', 'dreamy', 'radial-gradient(1px 1px at 20% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 70% 60%, #fff, transparent), radial-gradient(1px 1px at 45% 80%, #fff, transparent), radial-gradient(circle at 60% 40%, rgba(120,90,255,.6), transparent 55%), #05040d'],
-  mono: ['Mono', 'minimal', 'radial-gradient(circle at 72% 50%, #ff5a3c 0 24%, transparent 25%), linear-gradient(#121016, #121016) 10% 30% / 40% 8% no-repeat, linear-gradient(#121016, #121016) 10% 55% / 30% 8% no-repeat, #f1ede4'],
-  halo: ['Halo', 'minimal, dark', 'radial-gradient(circle, #000 0 28%, #b78cff 30%, rgba(255,120,200,.35) 40%, transparent 58%), #050409'],
-  rooftop: ['Rooftop', 'night owl', 'linear-gradient(transparent 55%, #0b0a12 55%) 0 0 / 22% 100%, linear-gradient(transparent 40%, #0b0a12 40%) 30% 0 / 18% 100% no-repeat, linear-gradient(transparent 62%, #0b0a12 62%) 70% 0 / 24% 100% no-repeat, radial-gradient(circle at 78% 26%, #fff6de 0 6%, transparent 7%), linear-gradient(#0b0d22, #2a1838)'],
-  arena: ['Arena', 'singalongs', 'radial-gradient(ellipse at 50% 100%, #050407 0 30%, transparent 31%), linear-gradient(#111 0 0) 50% 28% / 64% 44% no-repeat, conic-gradient(from 160deg at 20% 0, transparent 0 8deg, rgba(120,200,255,.5) 9deg 14deg, transparent 15deg), conic-gradient(from 170deg at 80% 0, transparent 0 8deg, rgba(255,100,200,.5) 9deg 14deg, transparent 15deg), #08060d'],
-  texts: ['Late Night Texts', 'cozy, chatty', 'radial-gradient(circle at 18% 30%, #ffe7b0 0 2%, transparent 3%), radial-gradient(circle at 34% 26%, #ffe7b0 0 2%, transparent 3%), radial-gradient(circle at 50% 30%, #ffe7b0 0 2%, transparent 3%), linear-gradient(#0b0a10 0 0) 80% 50% / 20% 84% no-repeat, linear-gradient(transparent 62%, #3b3360 62% 78%, transparent 78%), linear-gradient(#262046, #161229)'],
-}
-for (const [k, [name, vibe, paint]] of Object.entries(SCENE_CARDS)) {
-  const b = document.createElement('button'); b.className = 'scene'; b.dataset.scene = k
-  const sw = document.createElement('i'); sw.style.background = paint
-  const t = document.createElement('b'); t.textContent = name
-  const v = document.createElement('span'); v.textContent = vibe
-  b.append(sw, t, v); b.onclick = () => set({ scene: k })
-  $('#sceneCards').append(b)
-}
+$$('[data-opt]').forEach(b => b.onchange = () => set({ [b.dataset.opt]: b.checked }))
+$$('[data-nudge]').forEach(b => b.onclick = () => ipcRenderer.send('nudge', -b.dataset.nudge))
+$('#off').onclick = () => { const o = S.offsets?.[live.key] || 0; if (o) ipcRenderer.send('nudge', -o) }
+$('#tap').onclick = e => { ipcRenderer.send('tap'); const b = e.currentTarget; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit') }
+$('#go').onclick = $('#go2').onclick = () => ipcRenderer.send('listen', true)
+$('#hand').onclick = () => ipcRenderer.send('move', !placing)
 $('#close').onclick = () => ipcRenderer.send('close-prefs')
-addEventListener('keydown', e => { if (e.key === 'Escape') ipcRenderer.send('close-prefs') })
-$$('#bgs [data-bg]').forEach(b => b.onclick = () => {
-  $$('#bgs [data-bg]').forEach(x => x.classList.toggle('on', x === b))
-  $('#big').className = `screen ${b.dataset.bg}`
+$('#min').onclick = () => ipcRenderer.send('min-prefs')
+ipcRenderer.on('moving', (_, on) => { placing = on; $('#hand').textContent = on ? 'Done placing' : 'Place it on the real screen' })
+
+// drag the lyrics around the display; they catch on the middle
+const glass = $('#glass'); let grip = null
+const at = e => { const d = display(); return [e.offsetX / d.w, e.offsetY / (d.h - 48)] }
+glass.onpointerdown = e => { if (view !== 'place') return; const [x, y] = at(e), g = $('#guide'), inside = Math.abs(e.offsetX - g.offsetLeft - g.offsetWidth / 2) < g.offsetWidth / 2 && Math.abs(e.offsetY - g.offsetTop - g.offsetHeight / 2) < g.offsetHeight / 2; grip = inside ? [S.x - x, S.y - y] : [0, 0]; glass.setPointerCapture(e.pointerId); glass.classList.add('drag'); if (!inside) drag(e) }
+glass.onpointermove = e => grip && drag(e)
+glass.onpointerup = glass.onpointercancel = () => { grip = null; glass.classList.remove('drag'); $$('.snapline').forEach(l => l.classList.remove('on')) }
+function drag(e) {
+  const [x, y] = at(e), snap = v => Math.abs(v - 0.5) < 0.025 ? 0.5 : Math.round(Math.min(0.97, Math.max(0.03, v)) * 1000) / 1000, X = snap(x + grip[0]), Y = snap(y + grip[1])
+  $('.snapline.v').classList.toggle('on', X === 0.5); $('.snapline.h').classList.toggle('on', Y === 0.5)
+  Object.assign(S, { x: X, y: Y }); room(); set({ x: X, y: Y })
+}
+
+// ---- the loop: 60 a second in front, 30 behind another window, nothing when it can't be seen ----
+let last = 0, tempo = 0
+const wake = Pace(tick)
+document.addEventListener('visibilitychange', () => { live.listen(!document.hidden); wake() })
+function tick(now, T, due) {
+  if (!S || document.hidden) return 0
+  const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now
+  const f = live.frame(now, { wantSpectrum: S.style === 'wave' || S.style === 'island' })
+  if (page) {
+    page.fit(dt * 1000, due)
+    if (f.bpm && Math.abs(f.bpm - tempo) > 3) page.tempo(tempo = f.bpm)
+    const held = clock ? null : deck.held // while the scrubber is dragged, the page goes along
+    const p = clock ? (now - clock.at) % clock.end : held !== null ? held + f.p - live.pos : f.p, idle = clock && !live.np.title
+    page.frame({ p, dt, playing: idle || f.playing })
+  }
+  if (flat()) {
+    if (kind === 'desk' || view === 'place') stage.frame({ ...(live.data?.lines && f.playing ? f : Stage.demoFrame(now)), due })
+  } else if (view === 'now') deck.frame()
+  return !document.hasFocus() ? 30 : view === 'now' ? 120 : 60
+}
+// in the preview, the song itself when it's playing, else the demo song
+let feeding = null
+setInterval(() => { const want = live.data?.lines && live.np.playing ? live.data : Stage.demo; if (want !== feeding) { feeding = want; stage.lyrics(want) } }, 400)
+// on the Now page the words themselves are buttons: click one and the song goes there
+const word = e => view === 'now' && !clock && live.np.can?.seek !== false && live.np.dur && e.target === page?.canvas ? page.at(e.clientX / innerWidth, e.clientY / innerHeight) : null
+addEventListener('pointermove', e => { if (page && view === 'now') { page.hot = word(e); document.body.style.cursor = page.hot ? 'pointer' : '' } })
+addEventListener('pointerdown', e => { const w = e.button === 0 && word(e); if (w) ipcRenderer.send('control', `seek ${Math.max(0, Math.round(w.t - (S.offsets?.[live.key] || 0) - 60))}`) })
+addEventListener('pointermove', e => flat() || page?.lean((e.clientX / innerWidth - 0.5) * -5, (e.clientY / innerHeight - 0.5) * 3)) // the page leans a little toward the mouse
+addEventListener('resize', () => { aim(); room(); thumbs(); deck.resize() })
+
+ipcRenderer.invoke('get').then(r => {
+  displays = r.displays
+  const d = display(); desk.style.width = `${d.w}px`; desk.style.height = `${d.h}px`
+  if (page) Object.assign(page.screen, d.w / d.h > 12.8 / 7.2 ? { w: 12.8, h: 12.8 * d.h / d.w } : { w: 7.2 * d.w / d.h, h: 7.2 })
+  displays.forEach(d => { const b = el('button', { textContent: d.primary ? 'Main screen' : `Screen ${d.i + 1}`, role: 'radio', onclick: () => set({ display: d.i }) }); b.dataset.i = d.i; $('#displays').append(b) })
+  $('#displays').hidden = displays.length < 2; choose('#displays', b => +b.dataset.i === S?.display)
+  go(process.argv.find(a => a.startsWith('--view='))?.slice(7) || 'now', true); song(); info(); paint(); page?.settle(); render(); wake()
+  document.fonts.ready.then(() => { song(); page?.settle(); thumbs() })
 })
-$('#bgs [data-bg=dark]').classList.add('on')
-
-// the little monitor: click or drag the bar; it snaps to the middle and the edges when close
-const glass = $('#glass')
-const snap = v => [0.08, 0.5, 0.92].find(s => Math.abs(v - s) < 0.05) ?? v
-for (const x of [0.08, 0.5, 0.92]) for (const y of [0.08, 0.5, 0.92]) {
-  const d = document.createElement('i'); d.className = 'snap'; d.style.left = `${x * 100}%`; d.style.top = `${y * 93}%`; glass.append(d)
-}
-function pointTo(e) {
-  const r = glass.getBoundingClientRect()
-  const x = Math.min(0.97, Math.max(0.03, (e.clientX - r.left) / r.width)), y = Math.min(0.97, Math.max(0.03, (e.clientY - r.top) / (r.height * 0.93)))
-  set({ x: Math.round(snap(x) * 1000) / 1000, y: Math.round(snap(y) * 1000) / 1000 })
-}
-glass.onpointerdown = e => { glass.setPointerCapture(e.pointerId); glass.classList.add('dragging'); pointTo(e) }
-glass.onpointermove = e => { if (glass.classList.contains('dragging')) pointTo(e) }
-glass.onpointerup = () => glass.classList.remove('dragging')
-
-ipcRenderer.on('settings', (_, s) => { S = s; render() })
-ipcRenderer.on('state', (_, s) => { state = s; renderState() })
-ipcRenderer.on('moving', (_, on) => { $('#place').textContent = on ? 'Placing… press Enter when done' : 'Place it by hand'; $('#place').classList.toggle('on', on) })
-ipcRenderer.invoke('get').then(r => { S = r.settings; displays = r.displays; state = r.state || {}; accent = state.accent || accent; render(); renderState() })

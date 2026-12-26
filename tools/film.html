@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- a piece of a desktop with the real lyric stage over it, for the moving pictures (tools/film.js) -->
+<link rel="stylesheet" href="../styles.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1c1f25 }
+  .desk { position: absolute; inset: 0; opacity: 0; overflow: hidden } .on { opacity: 1 }
+  .code { background: #1c1f25; color: #aab2bf; font: 15px/27px 'Cascadia Code', Consolas, monospace; white-space: pre; padding: 14px 0 0 }
+  .code div { padding-left: 74px; position: relative; opacity: .7 } .code div::before { content: attr(n); position: absolute; left: 0; width: 48px; text-align: right; color: #4f5663 }
+  .code i { font-style: normal; color: #7a8292 } .code b { font-weight: 400; color: #d59a86 } .code u { text-decoration: none; color: #8fb4d9 }
+  .doc { background: #dfe2e5 } .doc article { position: absolute; inset: -42px 0 -40px; margin: auto; width: 800px; background: #fff; padding: 52px 80px; box-shadow: 0 10px 50px rgb(21 23 26 / .14); color: #2b2f35; font: 17px/30px Georgia, serif }
+  .doc h1 { font: 600 28px/36px 'Segoe UI Variable Display', 'Segoe UI', sans-serif; margin: 0 0 14px } .doc p { margin: 0 0 16px }
+  body:not(.screen) .doc p ~ p, body:not(.screen) .code div:nth-child(n+5) { display: none } /* the clips are low: room for the words */
+  .wall { background: radial-gradient(90% 120% at 12% 0%, #d9b79a, transparent 60%), radial-gradient(80% 110% at 100% 20%, #6f86a6, transparent 62%), radial-gradient(120% 90% at 55% 110%, #3d4f63, transparent 65%), #8c93a0 }
+  .wall svg { position: absolute; inset: 0; width: 100%; height: 100% }
+  /* the whole screen: the editor in front of the wallpaper, and a taskbar */
+  body.screen .code { inset: 7% 45% 40% 5%; border-radius: 12px; padding-top: 52px; box-shadow: 0 24px 70px rgb(0 0 0 / .36), inset 0 0 0 1px rgb(255 255 255 / .06) }
+  body.screen .code::before { content: ''; position: absolute; left: 20px; top: 19px; width: 150px; height: 12px; border-radius: 6px; background: #363b45 }
+  body.screen .doc { inset: 12% 5% 34% 58%; border-radius: 12px; box-shadow: 0 24px 70px rgb(0 0 0 / .3) } body.screen .doc article { width: auto; inset: 0; padding: 40px 44px; box-shadow: none; font-size: 16px }
+  .bar { display: none } body.screen .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 50px; display: flex; gap: 12px; justify-content: center; align-items: center; background: rgb(238 240 243 / .9) }
+  .bar i { width: 27px; height: 27px; border-radius: 7px; background: #aab1ba } .bar i:nth-child(2) { background: #3d86d8 } .bar i:nth-child(4) { background: #e0a63a } .bar i:nth-child(5) { background: #4fa86d } .bar i:nth-child(6) { background: #d8432f }
+  #stage { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: 1120px; height: 330px; transform-origin: 50% 100% }
+</style></head>
+<body>
+  <div class="desk wall"><svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice"><path d="M0 520 210 390l160 90 230-190 250 200 170-90 260 160v160H0z" fill="#53657b" opacity=".55"/><path d="M0 620 260 500l220 90 260-130 240 120 300-90v230H0z" fill="#3a495b" opacity=".8"/></svg></div>
+  <div class="desk doc"><article><h1>What is a mondegreen?</h1><p>A mondegreen is a line you have been singing wrong for years. You heard something close, your head filled in the rest, and from then on that was the song.</p><p>The word comes from the writer Sylvia Wright. As a child she heard “and laid him on the green” in an old ballad as “and Lady Mondegreen”, and gave the poor lady a name.</p><p>Most people find out by accident: at a party, in a car, or when the words turn up on a screen, one after the other, exactly when they are sung.</p></article></div>
+  <div class="desk code"></div>
+  <div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="stage"></div>
+  <script src="../engine.js"></script><script src="../bounce.js"></script><script src="../matter.js"></script><script src="../flat.js"></script><script src="../solid.js"></script>
+  <script src="film-page.js"></script>
+</body></html>

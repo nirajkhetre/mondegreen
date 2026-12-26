@@ -2,12 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://nirajkhetre.github.io/mondegreen/</loc>
-    <lastmod>2026-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-26</lastmod>
     <image:image><image:loc>https://nirajkhetre.github.io/mondegreen/img/social.png</image:loc></image:image>
-    <image:image><image:loc>https://nirajkhetre.github.io/mondegreen/img/scenes/texts.jpg</image:loc></image:image>
+    <image:image><image:loc>https://nirajkhetre.github.io/mondegreen/img/desk.jpg</image:loc></image:image>
     <image:image><image:loc>https://nirajkhetre.github.io/mondegreen/img/looks.png</image:loc></image:image>
-    <image:image><image:loc>https://nirajkhetre.github.io/mondegreen/img/settings.jpg</image:loc></image:image>
+    <image:image><image:loc>https://nirajkhetre.github.io/mondegreen/img/window/now.jpg</image:loc></image:image>
+    <image:image><image:loc>https://nirajkhetre.github.io/mondegreen/img/window/look.jpg</image:loc></image:image>
   </url>
 </urlset>

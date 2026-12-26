@@ -1,6 +1,6 @@
 # Installation
 
-mondegreen runs on **Windows 10 and Windows 11 (64-bit)**. It needs nothing else: the PowerShell 5.1 it uses to read what's playing ships with Windows.
+mondegreen runs on **Windows 10 and Windows 11 (64-bit)**. It needs nothing else.
 
 ## Pick a download
 
@@ -22,9 +22,9 @@ You only do this once per version. If you'd rather not, [build it yourself](Buil
 
 ## After installing
 
-mondegreen starts in the **system tray** (bottom-right, by the clock; it may be under the `^` arrow). It has no main window: the lyrics appear on their own when music plays. Click the tray icon for settings, or right-click it for the menu.
+mondegreen starts in the **system tray** (bottom-right, by the clock; it may be under the `^` arrow). The lyrics appear on their own when music plays. Click the tray icon for the window, or right-click it for the menu.
 
-To have it start with Windows, turn on **Start with Windows** in settings.
+To have it start with Windows, turn on **Start with Windows** under **Options**.
 
 ## Updating
 

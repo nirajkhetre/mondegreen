@@ -4,26 +4,29 @@ const readline = require('readline')
 const path = require('path')
 const fs = require('fs')
 const lyrics = require('./lyrics')
+const { LOOKS, SCENES, OLD } = require('./looks'), { Player, COMMAND } = require('./player')
 
 app.userAgentFallback = `mondegreen/${app.getVersion()} (desktop lyrics overlay)`
-// PowerShell can't read inside the app archive, so the installed app ships its .ps1 readers unpacked next to it
+// a program can't be started from inside the app archive, so the installed app ships it unpacked next to it
 const scripts = __dirname.replace(/app\.asar$/, 'app.asar.unpacked')
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
 // we never play media, so stay out of Windows' media controls (and out of our own now-playing reader)
 app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,MediaSessionService,SpareRendererForSitePerProcess')
 if (!app.requestSingleInstanceLock()) process.exit(0)
 
-const STYLES = ['sticker', 'island', 'poster', 'wave', 'gravity', 'zine', 'flap', 'thread', 'label', 'neon', 'silk', 'terminal', 'velocity', 'editorial', 'singalong', 'sequencer', 'sidechain']
+const STYLES = Object.keys(LOOKS), PLACES = Object.keys(SCENES)
 const DEFAULTS = {
-  style: 'sticker', size: 1, punch: 0.7, colors: 'art', accent: '#c6ff3d', display: 0, x: 0.5, y: 0.9,
-  next: true, singer: true, tag: true, hideAfter: 15, delay: 0, offsets: {}, login: false, fps: 60, scene: 'aurora',
+  style: 'bounce', size: 1, punch: 0.7, colors: 'art', accent: '#ff9d8a', display: 0, x: 0.5, y: 0.9,
+  next: true, tag: true, dodge: true, hideAfter: 15, delay: 0, offsets: {}, login: false, fps: 60, scene: 'page',
 }
-const SCENES = ['aurora', 'drive', 'rave', 'lounge', 'cosmos', 'mono', 'halo', 'rooftop', 'arena', 'texts']
 const peek = process.argv.includes('--peek'), demo = process.argv.includes('--demo'), autostart = process.argv.includes('--autostart')
 const file = path.join(app.getPath('userData'), 'settings.json')
 const cache = path.join(app.getPath('userData'), 'lyrics')
 let S = { ...DEFAULTS }
 try { S = { ...DEFAULTS, ...JSON.parse(fs.readFileSync(file, 'utf8')) } } catch {}
+// a look or scene that no longer exists becomes the one nearest to it
+if (!LOOKS[S.style]) S.style = OLD[S.style] || DEFAULTS.style
+if (!SCENES[S.scene]) S.scene = OLD[S.scene] || DEFAULTS.scene
 let saveT
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => fs.writeFile(file, JSON.stringify(S, null, 1), () => {}), 300) }
 
@@ -70,7 +73,7 @@ function move(on) {
   send('moving', on)
 }
 
-// ---- now playing: Windows' media session API via a small PowerShell reader that prints changes ----
+// ---- now playing ----
 // every window gets what's playing; the last of each is kept for windows that open later (settings, listen mode)
 function onTrack(d) {
   lastNp = d; send('np', d)
@@ -78,7 +81,25 @@ function onTrack(d) {
   const key = d.title ? `${d.artist}|${d.title}` : ''
   if (key === track) return
   track = key; lastFound = null
-  if (key) lyrics.find(d, cache).then(r => { if (track !== key) return; lastFound = { key, lyrics: r.lyrics, art: r.art }; send('found', lastFound) })
+  if (key) lyrics.find(d, cache).then(r => { if (track !== key) return; lastFound = { key, lyrics: r.lyrics, art: cover(key, r.art), info: r.info }; send('found', lastFound) })
+}
+// The cover the player shows is there at once and always the right one, but small. The larger one takes its place when it's the same picture.
+let thumb = { key: '' }
+const look = url => { const i = nativeImage.createFromDataURL(url); return i.isEmpty() ? null : { wide: i.getAspectRatio(), px: i.resize({ width: 12, height: 12, quality: 'best' }).toBitmap() } }
+function cover(key, big) {
+  if (thumb.key !== key) return big
+  if (!big) return thumb.url
+  const a = look(thumb.url), b = look(big)
+  if (!a || a.wide > 1.2) return big // a video's still, or nothing we can read
+  if (!b) return thumb.url
+  let d = 0; for (let i = 0; i < a.px.length; i++) d += Math.abs(a.px[i] - b.px[i])
+  return d / a.px.length < 22 ? big : thumb.url
+}
+function onArt({ key, art }) {
+  thumb = { key, url: `data:image/${art.startsWith('/9j/') ? 'jpeg' : 'png'};base64,${art}` }
+  if (key !== track) return
+  if (lastFound) { const best = cover(key, lastFound.art); if (best === lastFound.art) return; lastFound.art = best }
+  send('cover', { key, art: lastFound?.art || thumb.url })
 }
 
 // ---- listen mode: a full-screen window for when the music is the only thing on ----
@@ -86,7 +107,7 @@ function openListen() {
   if (listenWin && !listenWin.isDestroyed()) return listenWin.focus()
   const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
   listenWin = new BrowserWindow({
-    ...d.bounds, frame: false, fullscreen: true, backgroundColor: '#05040a', show: false, title: 'mondegreen · listen', icon: path.join(__dirname, 'icon.png'),
+    ...d.bounds, frame: false, fullscreen: true, backgroundColor: '#eceeef', show: false, title: 'mondegreen, full screen', icon: path.join(__dirname, 'icon.png'),
     webPreferences: { nodeIntegration: true, contextIsolation: false, backgroundThrottling: false, spellcheck: false },
   })
   listenWin.loadFile('listen.html')
@@ -97,22 +118,20 @@ function openListen() {
 }
 const closeListen = () => listenWin?.close()
 const toggleListen = () => listenWin ? closeListen() : openListen()
-// play / pause / skip, for the controls in listen mode
-function control(cmd) {
-  spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(scripts, 'control.ps1'), '-Do', cmd], { windowsHide: true })
-}
+// the player: media.exe says what's playing and passes our buttons on (player.js makes a press show at once)
+const player = Player({ show: onTrack, skip: dir => send('skip', dir), send: cmd => ps?.stdin.writable && ps.stdin.write(cmd + '\n') })
 function watch() {
   // MG_FAKE="artist|title|durationMs|startMs" pretends that song is playing, for checking sync without music
   if (process.env.MG_FAKE) {
     const [artist, title, dur, start] = process.env.MG_FAKE.split('|')
-    return setTimeout(() => onTrack({ app: 'Spotify.exe', artist, title, album: '', dur: +dur, pos: +start, at: Date.now(), playing: true }), 500)
+    return setTimeout(() => player.take({ app: 'Spotify.exe', artist, title, album: '', dur: +dur, pos: +start, at: Date.now(), playing: true }), 500)
   }
-  ps = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(scripts, 'nowplaying.ps1'), '-Parent', process.pid],
-    { windowsHide: true })
+  ps = spawn(path.join(scripts, 'media.exe'), process.env.MG_ONLY ? [process.env.MG_ONLY] : [], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] })
+  ps.on('error', e => console.error(`media.exe: ${e.message} (npm run helper builds it)`)); ps.stdin.on('error', () => {})
   readline.createInterface({ input: ps.stdout }).on('line', l => {
     let d
     try { d = JSON.parse(l) } catch { return }
-    onTrack(d)
+    if (d.np) player.take(d.np); else if (d.art) onArt(d); else if (d.did) player.did(d.ok)
   })
   ps.on('exit', () => { if (!app.isQuitting) setTimeout(watch, 2000) })
 }
@@ -120,7 +139,7 @@ function watch() {
 function openPrefs() {
   if (prefs && !prefs.isDestroyed()) return prefs.show(), prefs.focus()
   prefs = new BrowserWindow({
-    width: 1120, height: 760, minWidth: 960, minHeight: 640, frame: false, backgroundColor: '#f3eee4', show: false, title: 'mondegreen',
+    width: 1120, height: 760, minWidth: 960, minHeight: 640, frame: false, backgroundColor: '#eceeef', show: false, title: 'mondegreen',
     icon: path.join(__dirname, 'icon.png'), webPreferences: { nodeIntegration: true, contextIsolation: false, spellcheck: false },
   })
   prefs.loadFile('settings.html')
@@ -142,6 +161,13 @@ function ensureOverlay() {
   // a page that loads late still learns what's going on: placing mode, listen mode
   overlay.webContents.once('did-finish-load', () => { if (moving) overlay.webContents.send('moving', true); if (listenWin) overlay.webContents.send('listening', true) })
   overlay.once('ready-to-show', () => { place(); if (!hidden) overlay.showInactive() })
+  // when the mouse comes to where the words are, they step aside: tell the page where it is, while it's over the window
+  let near = false; const mouse = setInterval(() => {
+    if (!S.dodge || hidden || moving || listenWin || !lastNp?.playing && !near) return
+    const p = screen.getCursorScreenPoint(), b = overlay.getBounds(), x = (p.x - b.x) / S.size, y = (p.y - b.y) / S.size, over = p.x > b.x && p.y > b.y && p.x < b.x + b.width && p.y < b.y + b.height
+    if (over || near) overlay.webContents.send('mouse', over ? [x, y] : null); near = over
+  }, 120)
+  overlay.on('closed', () => clearInterval(mouse))
   overlay.on('moved', () => {
     if (!moving) return
     const b = overlay.getBounds(), d = screen.getDisplayMatching(b), wa = d.workArea
@@ -156,9 +182,9 @@ function ensureOverlay() {
 
 function menu() {
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: listenWin ? 'Leave listen mode' : 'Listen mode (full screen)', click: toggleListen },
-    { label: 'Settings…', click: openPrefs },
-    { label: 'Look', submenu: STYLES.map(s => ({ label: s[0].toUpperCase() + s.slice(1), type: 'radio', checked: S.style === s, click: () => apply({ style: s }) })) },
+    { label: listenWin ? 'Leave full screen' : 'Full screen', click: toggleListen },
+    { label: 'Open mondegreen', click: openPrefs },
+    { label: 'Look', submenu: STYLES.map(s => ({ label: LOOKS[s][0], type: 'radio', checked: S.style === s, click: () => apply({ style: s }) })) },
     { label: 'Place on screen…', click: () => move(true) },
     { label: hidden ? 'Show lyrics' : 'Hide lyrics', click: toggle },
     { type: 'separator' },
@@ -168,7 +194,7 @@ function menu() {
 function toggle() { hidden = !hidden; if (overlay && !overlay.isDestroyed()) hidden ? overlay.hide() : overlay.showInactive(); menu() }
 
 ipcMain.handle('get', () => ({
-  settings: S, styles: STYLES, scenes: SCENES, state, demo, peek, np: lastNp, found: lastFound,
+  settings: S, state, demo, peek, np: lastNp, found: lastFound,
   displays: screen.getAllDisplays().map((d, i) => ({ i, w: d.size.width, h: d.size.height, primary: d.id === screen.getPrimaryDisplay().id })),
 }))
 ipcMain.on('set', (_, patch) => apply(patch))
@@ -178,8 +204,9 @@ ipcMain.on('nudge', (_, ms) => overlay?.webContents.send('nudge', ms))
 ipcMain.on('offset', (_, { key, ms }) => apply({ offsets: { ...S.offsets, [key]: ms } }))
 ipcMain.on('state', (_, s) => { state = s; prefs?.webContents.send('state', s) })
 ipcMain.on('close-prefs', () => prefs?.close())
+ipcMain.on('min-prefs', () => prefs?.minimize())
 ipcMain.on('listen', (_, on) => on ? openListen() : closeListen())
-ipcMain.on('control', (_, cmd) => ['toggle', 'next', 'prev'].includes(cmd) && control(cmd))
+ipcMain.on('control', (_, cmd) => COMMAND.test(cmd) && player.do(cmd))
 ipcMain.on('log', (_, m) => peek && console.log(m))
 // with --peek, page warnings and errors (a shader that won't compile, a script error) print here too
 app.on('web-contents-created', (_, wc) => peek && wc.on('console-message', e => {
@@ -191,7 +218,7 @@ app.whenReady().then(() => {
   session.defaultSession.setDisplayMediaRequestHandler((_req, cb) =>
     desktopCapturer.getSources({ types: ['screen'] }).then(s => cb({ video: s[0], audio: 'loopback' })))
 
-  // what's playing is read from the start (PowerShell takes a second to warm up); after a login launch, a few seconds later
+  // what's playing is read from the start (it's there in a third of a second); after a login launch, a few seconds later
   setTimeout(watch, autostart ? 4000 : 0)
   if (S.login) loginItem() // keeps the login entry pointing at this copy, after an update or a move
   if (peek || demo) ensureOverlay() // (MG_FAKE goes through the normal path: the overlay appears when the song "plays")
@@ -220,22 +247,23 @@ app.whenReady().then(() => {
     const shot = async (w, name) => { const i = await w.webContents.capturePage().catch(() => null); if (i) fs.writeFileSync(path.join(__dirname, 'shots', name), i.toPNG()) }
     const wait = ms => new Promise(r => setTimeout(r, ms))
     ;(async () => {
-      await wait(3500); await shot(prefs, 'settings.png')
+      await wait(3000)
+      // every view of the window, one after the other (skipped when one look or scene is asked for)
+      if (!process.argv.some(a => /^--(look|scene)=/.test(a))) for (const v of ['now', 'look', 'place', 'timing', 'options']) { await prefs.webContents.executeJavaScript(`go('${v}')`); await wait(1700); await shot(prefs, `window-${v}.png`) }
       // with --listen, open listen mode and grab every scene (twice, a moment apart), then the saved scene goes back
       if (process.argv.includes('--listen')) {
         openListen(); await wait(3000)
         // --scene=<name> grabs just that one, plus a burst of frames
         const keep = { scene: S.scene }, only = process.argv.find(a => a.startsWith('--scene='))?.slice(8)
-        for (const s of only ? [only] : SCENES) {
+        for (const s of only ? [only] : PLACES) {
           Object.assign(S, { scene: s }); send('settings', S); await wait(2800); await shot(listenWin, `scene-${s}-a.png`); await wait(1400); await shot(listenWin, `scene-${s}-b.png`)
           if (only) for (let n = 1; n <= 6; n++) { await wait(650); await shot(listenWin, `scene-${s}-${n}.png`) }
         }
         Object.assign(S, keep); send('settings', S)
-        return
       }
       // with --demo, grab every look on the real overlay (twice, a beat apart), then put the saved look back
       // (--look=<name> grabs just that look, plus a fast burst of frames to judge its motion)
-      if (demo) {
+      else if (demo) {
         const keep = S.style, only = process.argv.find(a => a.startsWith('--look='))?.slice(7)
         for (const s of only ? [only] : STYLES) {
           S.style = s; send('settings', S); await wait(2600); await shot(overlay, `${s}-a.png`); await wait(700); await shot(overlay, `${s}-b.png`)
@@ -244,6 +272,7 @@ app.whenReady().then(() => {
         S.style = keep; send('settings', S)
       }
       else for (let n = 1; n <= 8; n++) { await wait(1500); await shot(overlay, `${n}.png`) }
+      app.quit()
     })()
   }
 })

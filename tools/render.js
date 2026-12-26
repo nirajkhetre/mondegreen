@@ -1,9 +1,10 @@
 // Makes every picture for the README, the docs site and the wiki, with Electron's own Chromium:
 //   1. the logo (assets/logo*.svg) -> PNGs, build/icon.ico, the app's icon.png
-//   2. fresh captures in shots/ (npm start -- --peek --demo, and --peek --demo --listen) -> docs/img/looks, docs/img/scenes
-//   3. the composed cards in assets/ (banner, social preview, looks collage) -> docs/img
+//   2. the composed cards in assets/ (banner, social preview, looks collage) -> docs/img
+//   3. the website's copies of the logo and of bounce.js, which draws its first page
+// The moving pictures come from tools/film.js; the collage uses its stills, so film first.
 // Run: npm run art            (everything)
-//      npm run art -- logo     (only jobs whose name contains "logo"; also: shots, banner, social, looks)
+//      npm run art -- logo     (only jobs whose name contains "logo"; also: banner, social, looks)
 const { app, BrowserWindow, nativeImage } = require('electron')
 const path = require('path')
 const fs = require('fs')
@@ -12,16 +13,13 @@ app.commandLine.appendSwitch('force-device-scale-factor', '1')
 const root = path.join(__dirname, '..'), at = (...p) => path.join(root, ...p), done = []
 const dir = (...p) => { const d = at(...p); fs.mkdirSync(d, { recursive: true }); return d }
 
-const LOOKS = ['sticker', 'island', 'poster', 'wave', 'gravity', 'zine', 'flap', 'thread', 'label', 'neon', 'silk', 'terminal', 'velocity', 'editorial', 'singalong', 'sequencer', 'sidechain']
-const SCENES = ['aurora', 'drive', 'rave', 'lounge', 'cosmos', 'mono', 'halo', 'rooftop', 'arena', 'texts']
-
 // pages to capture: an svg or html page, its size in CSS pixels, an optional query, where the PNG goes
 const JOBS = [
   { name: 'logo', src: 'assets/logo.svg', w: 1024, h: 1024, out: 'docs/img/logo.png' },
   { name: 'logo-small', src: 'assets/logo-small.svg', w: 512, h: 512, out: 'docs/img/logo-small.png' },
   { name: 'banner', src: 'assets/card.html', w: 1280, h: 420, out: 'docs/img/banner.png' },
   { name: 'social', src: 'assets/card.html', query: { v: 'social' }, w: 1280, h: 640, out: 'docs/img/social.png' },
-  { name: 'looks', src: 'assets/looks.html', w: 1280, h: 2780, out: 'docs/img/looks.png' },
+  { name: 'looks', src: 'assets/looks.html', w: 1280, h: 1548, out: 'docs/img/looks.png' },
 ]
 
 async function render(job) {
@@ -38,6 +36,8 @@ async function render(job) {
   await dbg.sendCommand('Emulation.setDeviceMetricsOverride', { width: job.w, height: job.h, deviceScaleFactor: 1, mobile: false })
   await dbg.sendCommand('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } })
   await w.webContents.executeJavaScript('document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => {}))))').catch(() => {})
+  // a page that draws itself says when it's done
+  for (let i = 0; i < 80 && !await w.webContents.executeJavaScript('window.ready !== false'); i++) await new Promise(r => setTimeout(r, 100))
   await new Promise(r => setTimeout(r, 700))
   const { data } = await dbg.sendCommand('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: job.w, height: job.h, scale: 1 } })
   dir(path.dirname(job.out))
@@ -75,38 +75,12 @@ function icons() {
   console.log('wrote build/icon.ico, build/icon.png, icon.png, docs/favicon.png')
 }
 
-// the overlay captures are transparent and wide: trim each to what's drawn
-function trim(img, pad = 22) {
-  const { width: W, height: H } = img.getSize(), px = img.toBitmap()
-  let x0 = W, y0 = H, x1 = -1, y1 = -1
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (px[(y * W + x) * 4 + 3] > 14) {
-    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y
-  }
-  if (x1 < 0) return img
-  const x = Math.max(0, x0 - pad), y = Math.max(0, y0 - pad)
-  return img.crop({ x, y, width: Math.min(W, x1 + pad + 1) - x, height: Math.min(H, y1 + pad + 1) - y })
-}
-
-function shots() {
-  const from = f => { const p = at('shots', f); return fs.existsSync(p) ? nativeImage.createFromPath(p) : null }
-  // each look is captured twice, a beat apart; keep the frame with more drawn (a capture between lines is nearly empty)
-  const fuller = s => [`${s}-a.png`, `${s}-b.png`].filter(f => fs.existsSync(at('shots', f))).sort((a, b) => fs.statSync(at('shots', b)).size - fs.statSync(at('shots', a)).size)[0]
-  for (const s of LOOKS) { const f = fuller(s); if (f) fs.writeFileSync(path.join(dir('docs/img/looks'), `${s}.png`), trim(from(f)).toPNG()) }
-  for (const s of SCENES) {
-    const i = from(`scene-${s}-b.png`) || from(`scene-${s}-a.png`)
-    if (i) fs.writeFileSync(path.join(dir('docs/img/scenes'), `${s}.jpg`), i.resize({ width: 1600, quality: 'best' }).toJPEG(84))
-  }
-  const st = from('settings.png')
-  if (st) fs.writeFileSync(at('docs/img/settings.jpg'), st.toJPEG(88))
-  console.log('wrote docs/img/looks, docs/img/scenes, docs/img/settings.jpg')
-}
-
 app.whenReady().then(async () => {
   const only = process.argv.slice(2).find(a => !a.startsWith('-') && !a.endsWith('.js'))
   const want = name => !only || name.includes(only)
+  fs.copyFileSync(at('bounce.js'), at('docs/bounce.js')); fs.copyFileSync(at('assets/logo.svg'), at('docs/img/logo.svg'))
   for (const j of JOBS.filter(j => j.name.startsWith('logo'))) if (want(j.name)) await render(j)
   if (want('logo')) icons()
-  if (want('shots')) shots()
   for (const j of JOBS.filter(j => !j.name.startsWith('logo'))) if (want(j.name)) await render(j)
   app.quit()
 })

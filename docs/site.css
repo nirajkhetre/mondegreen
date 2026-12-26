@@ -1,0 +1,64 @@
+@font-face { font-family: Anybody; src: url(fonts/Anybody.woff2) format('woff2'); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap }
+:root { --page: #eceeef; --ink: #15171a; --soft: #565d65; --red: #d8432f; --line: rgb(21 23 26 / .12); --go: cubic-bezier(.2, .8, .2, 1); --ui: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif }
+* { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 84px }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 17px/1.55 var(--ui); -webkit-font-smoothing: antialiased }
+h1, h2 { font-family: Anybody, var(--ui); font-weight: 780; letter-spacing: -.022em; line-height: 1.04; text-wrap: balance; margin: 0 }
+h1 { font-size: clamp(34px, 4.5vw, 64px) } h2 { font-size: clamp(30px, 3.8vw, 52px) }
+h3 { font: 640 19px/1.3 var(--ui); margin: 0 0 8px }
+p { margin: 0; text-wrap: pretty } a { color: inherit }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 6px }
+.skip { position: absolute; left: -999px } .skip:focus { left: 16px; top: 16px; z-index: 9; background: #fff; padding: 10px 14px; border-radius: 10px }
+
+header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 28px; padding: 14px clamp(18px, 4vw, 48px); background: rgb(236 238 239 / .82); backdrop-filter: blur(18px) saturate(1.4) }
+.brand { display: flex; align-items: center; gap: 10px; font: 780 21px/1 Anybody, var(--ui); letter-spacing: -.02em; text-decoration: none }
+nav { display: flex; gap: 24px; margin-left: auto } nav a { color: var(--soft); text-decoration: none; font-size: 15px; transition: color .15s } nav a:hover { color: var(--ink) }
+.btn { display: inline-block; white-space: nowrap; background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; padding: 14px 26px 15px; border-radius: 999px; transition: scale .25s var(--go), background .2s } .btn:hover { background: #2b2f35 } .btn:active { scale: .97 }
+.btn.small { font-size: 15px; padding: 8px 18px 9px }
+.text { white-space: nowrap; text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: rgb(21 23 26 / .35) } .text:hover { text-decoration-color: currentColor }
+
+.hero { position: relative; height: max(660px, calc(100svh - 62px)); margin-top: -2px; overflow: hidden; background: #e9ebec url(img/hero.jpg) 50% 100% / cover no-repeat }
+#page { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .7s; touch-action: pan-y } #page.on { opacity: 1 }
+.lead { position: relative; padding: clamp(22px, 4.5vh, 56px) 20px 0; text-align: center; pointer-events: none } .lead a { pointer-events: auto }
+.lead h1 { max-width: 25ch; margin: 0 auto } .lead > p:not(.go) { max-width: 64ch; margin: 16px auto 0; color: #454b52; font-size: clamp(16px, 1.35vw, 19px) }
+.go { display: flex; gap: 24px; justify-content: center; align-items: center; margin-top: 26px }
+.hint { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 14px; color: var(--soft); pointer-events: none; padding: 0 16px }
+
+.wide { max-width: 1240px; margin: 0 auto; padding: clamp(72px, 10vw, 132px) clamp(18px, 4vw, 40px) 0 }
+.sub { max-width: 62ch; margin-top: 16px; color: var(--soft); font-size: 18px }
+.film { display: block; width: 100%; height: auto; background: #c9ced3; border-radius: 16px }
+#desk .film { margin-top: 40px; border-radius: 20px; box-shadow: 0 30px 80px rgb(21 23 26 / .16) }
+.looks { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 28px; margin-top: 44px }
+figure { margin: 0 } figcaption { margin-top: 12px; color: var(--soft); font-size: 16px } figcaption b { color: var(--ink); font-weight: 640; margin-right: 5px }
+
+.dark { background: #101113; color: #f1f0ec; margin-top: clamp(72px, 10vw, 132px); padding-bottom: clamp(64px, 8vw, 110px) } .dark .sub { color: #a6a9ae }
+.dark kbd { background: #24262a; box-shadow: 0 1px 0 #000, inset 0 0 0 1px rgb(255 255 255 / .1); color: #e8e7e3 }
+.seg { position: relative; display: flex; width: max-content; max-width: 100%; margin-top: 36px; padding: 4px; border-radius: 999px; background: #1e2023; overflow-x: auto; scrollbar-width: none }
+.seg button { position: relative; border: 0; background: none; color: #b4b7bc; font: 500 15px/1 var(--ui); padding: 11px 18px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: color .2s } .seg button:hover { color: #fff } .seg [aria-selected=true] { color: #15171a !important }
+.seg i { position: absolute; left: 0; top: 4px; bottom: 4px; width: 0; border-radius: 999px; background: #f1f0ec; transition: transform .5s var(--go), width .5s var(--go) }
+.screen { position: relative; margin-top: 20px; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #1a1c1f } .screen .film { position: absolute; inset: 0; border-radius: 0; background: none; transition: opacity .5s }
+.line { margin-top: 18px; color: #a6a9ae }
+
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; margin-top: 40px } .facts p { color: var(--soft); font-size: 16px } .facts div { border-top: 1px solid var(--line); padding-top: 20px }
+.views { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 28px; margin-top: 44px } .views img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgb(21 23 26 / .1) }
+kbd { display: inline-block; font: 500 13px/1 var(--ui); padding: 6px 8px 7px; border-radius: 7px; background: #fbfbfb; box-shadow: 0 1px 0 rgb(21 23 26 / .18), inset 0 0 0 1px rgb(21 23 26 / .1); color: var(--ink) }
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 64px; margin-top: 36px } dl { margin: 0 } dl .h { font-weight: 640; padding: 8px 0 12px } dl div { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 11px 0; border-top: 1px solid var(--line) } dd { margin: 0; color: var(--soft); text-align: right }
+.faq { margin-top: 30px; max-width: 820px } details { border-top: 1px solid var(--line) } details:last-child { border-bottom: 1px solid var(--line) }
+summary { cursor: pointer; padding: 19px 36px 20px 0; font-weight: 600; list-style: none; position: relative } summary::-webkit-details-marker { display: none }
+summary::after { content: ''; position: absolute; right: 8px; top: 27px; width: 8px; height: 8px; border: solid var(--soft); border-width: 0 1.6px 1.6px 0; rotate: 45deg; transition: rotate .3s var(--go), translate .3s var(--go) } [open] > summary::after { rotate: 225deg; translate: 0 4px }
+details p { color: var(--soft); padding: 0 40px 22px 0 }
+.end { text-align: center; padding: clamp(90px, 12vw, 160px) 20px clamp(80px, 10vw, 130px) } .end h2 { max-width: 20ch; margin: 28px auto 0 } .end .sub { margin: 18px auto 0 } .fine { margin-top: 18px; font-size: 14px; color: var(--soft) }
+footer { display: flex; flex-wrap: wrap; gap: 10px 26px; padding: 26px clamp(18px, 4vw, 48px) 34px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft) } footer a { text-decoration: none } footer a:hover { color: var(--ink) } footer span:last-child { margin-left: auto }
+
+@media (max-width: 900px) { nav { display: none } header { justify-content: space-between } .facts { grid-template-columns: 1fr 1fr } }
+@media (max-width: 680px) {
+  .looks, .views, .keys, .facts { grid-template-columns: 1fr } .looks { gap: 30px } .sub { font-size: 17px } .hero { height: max(600px, calc(100svh - 58px)) } footer span:last-child { margin-left: 0 }
+  .go { gap: 12px 18px; flex-wrap: wrap } .go .btn { padding: 13px 18px 14px }
+  .film { border-radius: 12px } #desk .film { border-radius: 12px }
+}
+/* sections come up as they scroll in, where the browser can do it by itself */
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .wide > h2, .wide > .sub, #desk .film, .looks figure, .views figure, .facts > div, .screen { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55% }
+  @keyframes rise { from { opacity: .001; translate: 0 34px } }
+} }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } * { transition: none !important } }

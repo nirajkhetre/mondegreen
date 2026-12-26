@@ -2,35 +2,35 @@
 
 ## Anywhere in Windows
 
-These work while any app is focused.
-
 | Keys | Action |
 |---|---|
-| `Ctrl` `Alt` `F` | Listen mode (full screen) on / off |
+| `Ctrl` `Alt` `F` | [Full screen](Listen-Mode) |
 | `Ctrl` `Alt` `L` | Hide or show the lyrics |
-| `Ctrl` `Alt` `K` | Next look |
-| `Ctrl` `Alt` `T` | Tap sync: press the moment a line starts |
+| `Ctrl` `Alt` `K` | Next [look](Overlay-Looks) |
+| `Ctrl` `Alt` `T` | Tap in time: press as a line starts |
 | `Ctrl` `Alt` `[` | Lyrics 0.1 s earlier |
 | `Ctrl` `Alt` `]` | Lyrics 0.1 s later |
 | `Ctrl` `Alt` `M` | Place the lyrics by hand |
-| `Ctrl` `Alt` `O` | Settings |
+| `Ctrl` `Alt` `O` | Open the window |
 
-If a shortcut does nothing, another app may have claimed it first. mondegreen skips any shortcut it can't register.
+If another app already uses one of these, mondegreen leaves it alone; everything is also in the tray menu and the window.
 
-## In listen mode
+## In full screen
 
-| Key | Action |
+| Keys | Action |
 |---|---|
-| `Space` | Play / pause |
-| `←` / `→` | Previous / next track |
-| `1`–`9`, `0` | Jump to a scene |
+| `Space` | Play or pause |
+| `←` / `→` | 5 seconds back or forward |
+| `Shift` `←` / `→` | Previous or next song |
+| `1` to `8` | Pick a scene, in the order below |
 | `S` | Next scene |
-| `L` | Lyrics: lines / one big word / off |
+| `L` | Hide or show the lyrics |
+| `Tab` | Show the controls |
 | `Esc` | Leave |
 
 ## While placing by hand
 
-| Key | Action |
+| Input | Action |
 |---|---|
 | Drag | Move the lyrics |
 | Scroll | Resize |

@@ -1,0 +1,41 @@
+/* The player's buttons and scrubber (deck.js). --d is the ink, --on the colour of the song. */
+.deck { --d: #15171a; --on: var(--lit, #d8432f); --ease: cubic-bezier(.2, .8, .2, 1); display: grid; gap: 6px; justify-items: center; color: var(--d); transition: opacity .4s; }
+.deck.off { opacity: .35; } .deck.off * { pointer-events: none !important; }
+.deck .btns { display: flex; align-items: center; gap: 6px; }
+.deck button { appearance: none; border: 0; background: none; color: inherit; padding: 0; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; position: relative; cursor: pointer; touch-action: manipulation; transition: background .2s, opacity .2s, scale .5s var(--ease); }
+.deck button[hidden] { display: grid; visibility: hidden; }
+.deck button:hover { background: color-mix(in srgb, var(--d) 8%, transparent); } .deck button:active { scale: .9; transition-duration: .2s, .2s, .06s; }
+.deck button:disabled { opacity: .3; pointer-events: none; }
+.deck svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; overflow: visible; }
+.deck svg.line { fill: none; width: 19px; height: 19px; }
+.deck .play { width: 58px; height: 58px; margin: 0 4px; background: var(--face, #fff); box-shadow: 0 1px 2px #15171a1f, 0 8px 24px #15171a1f; }
+.deck .play:hover { background: var(--face, #fff); scale: 1.04; } .deck .play:active { scale: .92; }
+/* two halves of a triangle that part into two bars */
+.deck .play path { d: path("M8.6 5.6 L13.2 8.55 L13.2 15.45 L8.6 18.4 Z M13.2 8.55 L18.6 12 L18.6 12 L13.2 15.45 Z"); transition: d .34s var(--ease); }
+.deck.playing .play path { d: path("M7.6 6 L9.9 6 L9.9 18 L7.6 18 Z M14.1 6 L16.4 6 L16.4 18 L14.1 18 Z"); }
+.deck .side { opacity: .5; } .deck .side:hover { opacity: .9; }
+.deck .side[aria-pressed=true] { opacity: 1; color: var(--on); }
+.deck .side::after { content: ""; position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 2px; background: currentColor; scale: 0; transition: scale .4s var(--ease); }
+.deck .side[aria-pressed=true]::after { scale: 1; }
+.deck .side i { position: absolute; font: 700 9px/1 "Segoe UI Variable Text", "Segoe UI", sans-serif; opacity: 0; scale: .4; transition: .3s var(--ease); } .deck .side.one i { opacity: 1; scale: 1; }
+.deck [data-do=next].hit svg { animation: deck-on .42s var(--ease); } .deck [data-do=prev].hit svg { animation: deck-back .42s var(--ease); }
+@keyframes deck-on { 0% { translate: 0; } 34% { translate: 6px; } 100% { translate: 0; } }
+@keyframes deck-back { 0% { translate: 0; } 34% { translate: -6px; } 100% { translate: 0; } }
+
+.deck .ride { display: flex; align-items: center; gap: 12px; width: var(--ride, min(520px, 42vw)); }
+.deck time { flex: none; min-width: 40px; font: 500 12px/1 "Segoe UI Variable Text", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; opacity: .6; } .deck time:first-child { text-align: right; }
+.deck .scrub { flex: 1; height: 26px; position: relative; cursor: pointer; touch-action: none; outline-offset: 2px; border-radius: 13px; }
+.deck .rail { position: absolute; inset: 11px 0; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--d) 15%, transparent); transition: inset .35s var(--ease), border-radius .35s; }
+.deck .parts i { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--d) 15%, transparent); }
+.deck .fill { position: absolute; inset: 0; background: var(--on); transform-origin: 0 0; transform: scaleX(0); }
+.deck .knob { position: absolute; left: -7px; top: 6px; width: 14px; height: 14px; will-change: transform; }
+.deck .knob::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px #0005, 0 0 0 .5px #0002; scale: 0; transition: scale .35s var(--ease); }
+.deck .tip { position: absolute; left: 0; bottom: 30px; max-width: 340px; padding: 7px 12px; border-radius: 12px; display: flex; gap: 9px; background: #15171a; color: #fff; font: 13px/1.35 "Segoe UI Variable Text", "Segoe UI", sans-serif; white-space: nowrap; pointer-events: none; opacity: 0; translate: 0 6px; transition: opacity .16s, translate .35s var(--ease); }
+.deck .tip b { font-weight: 600; font-variant-numeric: tabular-nums; } .deck .tip span { opacity: .75; overflow: hidden; text-overflow: ellipsis; } .deck .tip span:empty { display: none; }
+.deck .scrub:not(.locked):is(:hover, .held, :focus-visible) .rail { inset: 9px 0; }
+.deck .scrub:not(.locked):is(:hover, .held, :focus-visible) .knob::after { scale: 1; } .deck .scrub.held .knob::after { scale: 1.25; }
+.deck .scrub:not(.locked):is(:hover, .held) .tip { opacity: 1; translate: 0; }
+.deck .scrub.locked { cursor: default; }
+/* while you point at the song, its bubble is over the buttons: they step back */
+.deck .btns { transition: opacity .2s; } .deck:has(.scrub:not(.locked):is(.held, :hover)) .btns { opacity: .22; }
+@media (prefers-reduced-motion: reduce) { .deck *, .deck *::after { transition-duration: .01s !important; animation: none !important; } }

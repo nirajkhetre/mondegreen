@@ -59,3 +59,9 @@ Sources:
 - https://github.com/DubyaDude/WindowsMediaController
 - https://github.com/dlepaux/realtime-bpm-analyzer
 - https://essentia.upf.edu/index.html
+
+## Since 0.6.0 (Dec 26)
+
+- **Reading the player:** the two PowerShell scripts described above became one small program, `media.exe`, built from `media.cs` with the compiler that ships with Windows. It waits for Windows to say that something changed instead of asking over and over, and sends play, pause and skip itself. A button press reaches the player in 2 to 7 ms.
+- **Looks and scenes:** the seventeen looks and ten scenes were replaced by twelve looks and eight scenes that differ in kind. How a line arrives and leaves is worked out from the song (`song.js`): a new part, the chorus, a pause, how fast the words come.
+- **Frames, on the same 144 Hz laptop:** looks 71 to 72 a second (an even share of the screen's rate), full screen 142 to 143. The cost table above is from 0.4 and wasn't measured again.

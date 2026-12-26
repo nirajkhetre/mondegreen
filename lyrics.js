@@ -26,7 +26,29 @@ function clean({ app = '', title = '', artist = '', dur = 0 }) {
 }
 
 const CREDIT = /[：]|作词|作曲|编曲|制作|混音|和声|监制|录音|母带|^(written|composed|produced|lyrics) by\b/i
-const syl = w => Math.max(1, (w.toLowerCase().match(/[aeiouy]+/g) || []).length)
+const RUN = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}]/u // written without spaces between the words
+const syl = w => RUN.test(w) ? w.length : Math.max(1, (w.toLowerCase().match(/[aeiouy]+/g) || []).length)
+const cut = new Intl.Segmenter(undefined, { granularity: 'word' })
+/** A line's words as [word, space after it?]. Punctuation stays with the word before it. */
+const split = text => text.split(' ').filter(Boolean).flatMap(w => {
+  if (!RUN.test(w)) return [[w, true]]
+  const out = []
+  for (const s of cut.segment(w)) if (s.isWordLike || !out.length) out.push([s.segment, false]); else out[out.length - 1][0] += s.segment
+  out[out.length - 1][1] = true
+  return out
+})
+
+/** Who wrote and produced it, from the credit lines some songs open with. */
+function credits(text) {
+  const out = {}
+  for (const row of text.split(/\r?\n/)) {
+    const m = row.replace(/^\[[^\]]*\]/, '').replace(/<[^>]*>/g, '').match(/^\s*(lyrics by|written by|composed by|produced by|作词|作曲|制作人|词|曲)\s*[:：]\s*(.+)$/i)
+    if (!m) continue
+    const role = /produced|制作/i.test(m[1]) ? 'produced' : 'written'
+    for (const n of m[2].split(/\s*[\/、,;]\s*/)) if (n && n.length < 40) (out[role] ??= new Set()).add(n.trim())
+  }
+  return Object.keys(out).length ? Object.fromEntries(Object.entries(out).map(([k, v]) => [k, [...v].slice(0, 6)])) : null
+}
 
 // Kugou KRC: base64, 4-byte header, XOR key, zlib. Lines are [start,dur] then <offset,dur,0>syllable.
 function parseKrc(text, c = {}) {
@@ -40,10 +62,10 @@ function parseKrc(text, c = {}) {
       const w = { t: t0 + +off, d: +d, w: s.trim(), sp: /\s$/.test(s) }
       // syllables of one word come without spaces between them: glue them back into the word
       const prev = words[words.length - 1]
-      if (prev && !prev.sp && w.w && !/^\s/.test(s)) { prev.w += w.w; prev.d = w.t + w.d - prev.t; prev.sp = w.sp }
+      if (prev && !prev.sp && w.w && !/^\s/.test(s) && !(RUN.test(prev.w) && RUN.test(w.w))) { prev.w += w.w; prev.d = w.t + w.d - prev.t; prev.sp = w.sp }
       else if (w.w) words.push(w)
     }
-    const line = words.map(w => w.w).join(' ')
+    const line = words.map(w => w.w + (w.sp ? ' ' : '')).join('').trim()
     const titleCard = lines.length < 2 && norm(line).includes(norm(c.bare)) && norm(line).includes(norm(c.first))
     if (!line || CREDIT.test(line) || titleCard) continue
     lines.push({ t: t0, d: +m[2], text: line, words })
@@ -69,10 +91,10 @@ function parseLrc(lrc) {
       words = tagged.map((x, j) => ({ t: stamp(x[1], x[2]), w: x[3].trim(), sp: true }))
       words.forEach((w, j) => { w.d = (words[j + 1]?.t ?? Math.min(end, w.t + 900)) - w.t })
     } else {
-      const ws = text ? text.split(' ') : [], n = ws.reduce((a, w) => a + syl(w), 0) || 1
+      const ws = split(text), n = ws.reduce((a, [w]) => a + syl(w), 0) || 1
       const span = Math.max(400, Math.min(end - r.t - 150, n * 260 + 250))
       let k = 0
-      words = ws.map(w => { const o = { t: r.t + span * k / n, d: span * syl(w) / n, w, sp: true }; k += syl(w); return o })
+      words = ws.map(([w, sp]) => { const o = { t: r.t + span * k / n, d: span * syl(w) / n, w, sp }; k += syl(w); return o })
     }
     return { t: r.t, d: end - r.t, text, words }
   })
@@ -87,15 +109,17 @@ async function kugou(c) {
   if (!d.content) return null
   const raw = Buffer.from(d.content, 'base64').subarray(4)
   for (let i = 0; i < raw.length; i++) raw[i] ^= KRC_KEY[i % 16]
-  const lines = parseKrc(zlib.inflateSync(raw).toString('utf8'), c)
-  return lines.length > 3 ? { source: 'Kugou', kind: 'word', lines } : null
+  const text = zlib.inflateSync(raw).toString('utf8'), lines = parseKrc(text, c)
+  return lines.length > 3 ? { source: 'Kugou', kind: 'word', lines, credits: credits(text) } : null
 }
 
 async function lrclib(c) {
   const e = encodeURIComponent
   for (const q of [`track_name=${e(c.bare)}&artist_name=${e(c.first)}`, `q=${e(`${c.bare} ${c.first}`)}`]) {
     const off = x => Math.abs(x.duration * 1000 - c.dur)
-    const hits = (await get(`https://lrclib.net/api/search?${q}`))
+    const all = await get(`https://lrclib.net/api/search?${q}`)
+    if (all.some(x => x.instrumental && near(x.duration * 1000, c.dur, 3000) && same(x.trackName, c.bare))) return { instrumental: true }
+    const hits = all
       .filter(x => x.syncedLyrics && near(x.duration * 1000, c.dur, 4000) && same(x.trackName, c.bare))
       .sort((a, b) => off(a) - off(b))
     if (hits.length) {
@@ -106,27 +130,37 @@ async function lrclib(c) {
   return null
 }
 
-// Album art from the iTunes Search API (free, no key), as a data URL the page can read colours from.
-async function art(c) {
-  const r = await get(`https://itunes.apple.com/search?entity=song&limit=8&term=${encodeURIComponent(`${c.first} ${c.bare}`)}`)
-  const hit = r.results?.find(x => same(x.trackName, c.bare) && same(x.artistName, c.first)) || r.results?.[0]
-  if (!hit?.artworkUrl100) return null
-  const buf = Buffer.from(await get(hit.artworkUrl100.replace('100x100', '160x160'), 'arrayBuffer'))
-  return `data:image/jpeg;base64,${buf.toString('base64')}`
+const flat = s => norm(s).replace(/(single|ep|deluxe|edition|version|remaster(ed)?|\d{4})/g, '')
+/** Album, year, genre and a big cover from the iTunes Search API (free, no key). Only a match in artist, title and length counts as this song. */
+async function about(c, album) {
+  const r = await get(`https://itunes.apple.com/search?entity=song&limit=25&term=${encodeURIComponent(`${c.first} ${c.bare}`)}`)
+  const fits = (r.results || []).filter(x => same(x.trackName, c.bare) && same(x.artistName, c.first))
+  const score = x => (album && flat(x.collectionName) === flat(album) ? 8 : 0) + (near(x.trackTimeMillis, c.dur, 2500) ? 4 : 0) - (/remix|live|karaoke|acoustic/i.test(x.trackName + x.collectionName) && !/remix|live|karaoke|acoustic/i.test(c.title + album) ? 3 : 0)
+  const hit = fits.sort((x, y) => score(y) - score(x))[0]
+  if (!hit) return null
+  const years = fits.filter(x => near(x.trackTimeMillis, c.dur, 2500)).map(x => +x.releaseDate?.slice(0, 4)).filter(Boolean)
+  const info = { album: hit.collectionName.replace(/ - (Single|EP)$/, ''), single: / - Single$/.test(hit.collectionName), year: Math.min(...years, +hit.releaseDate?.slice(0, 4) || 9999), genre: hit.primaryGenreName, track: hit.trackNumber, tracks: hit.trackCount, explicit: hit.trackExplicitness === 'explicit' }
+  const pic = await get(hit.artworkUrl100.replace('100x100', '1000x1000'), 'arrayBuffer').catch(() => null)
+  return { info, art: pic && `data:image/jpeg;base64,${Buffer.from(pic).toString('base64')}` }
 }
 
 const settle = p => p.catch(() => null)
+const V = 2 // what's kept on disk: 2 added the song's facts, larger covers, and words for scripts without spaces
 async function find(track, cacheDir) {
   const c = clean(track)
   const file = cacheDir && path.join(cacheDir, crypto.createHash('sha1').update(`${c.artist}|${c.title}|${Math.round(c.dur / 2000)}`).digest('hex') + '.json')
-  try {
-    const hit = JSON.parse(fs.readFileSync(file, 'utf8'))
-    if (hit.lyrics || Date.now() - hit.at < 6 * 3600e3) return hit // misses are retried after 6 h
-  } catch {}
-  const [k, l, a] = await Promise.all([settle(kugou(c)), settle(lrclib(c)), settle(art(c))])
-  const out = { lyrics: k || l, art: a, query: c, at: Date.now() }
-  if (file) { fs.mkdirSync(cacheDir, { recursive: true }); fs.writeFile(file, JSON.stringify(out), () => {}) }
-  return out
+  const keep = o => { if (file) { fs.mkdirSync(cacheDir, { recursive: true }); fs.writeFile(file, JSON.stringify(o), () => {}) } return o }
+  let old = null
+  try { old = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
+  if (old && old.v !== V && old.lyrics?.lines.some(l => RUN.test(l.text))) old = null
+  if (old && (old.lyrics || Date.now() - old.at < 6 * 3600e3)) { // misses are looked for again after 6 h
+    if (old.v === V) return old
+    const a = await settle(about(c, track.album))
+    return a ? keep({ ...old, v: V, art: a.art || old.art, info: a.info }) : old
+  }
+  const [k, l, a] = await Promise.all([settle(kugou(c)), settle(lrclib(c)), settle(about(c, track.album))])
+  const got = k || (l?.lines ? l : null)
+  return keep({ v: V, lyrics: got, art: a?.art || null, info: { ...a?.info, ...(k?.credits && { credits: k.credits }), ...(!got && l?.instrumental && { instrumental: true }) }, at: Date.now() })
 }
 
-module.exports = { find, clean, parseKrc, parseLrc }
+module.exports = { find, clean, parseKrc, parseLrc, credits }

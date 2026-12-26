@@ -5,9 +5,9 @@
 **Use it**
 - [Installation](Installation)
 - [Getting started](Getting-Started)
-- [Overlay looks](Overlay-Looks)
-- [Listen mode](Listen-Mode)
-- [Settings and sync](Settings-and-Sync)
+- [Desktop looks](Overlay-Looks)
+- [Full screen](Listen-Mode)
+- [Settings and timing](Settings-and-Sync)
 - [Keyboard shortcuts](Keyboard-Shortcuts)
 - [FAQ and troubleshooting](FAQ-and-Troubleshooting)
 

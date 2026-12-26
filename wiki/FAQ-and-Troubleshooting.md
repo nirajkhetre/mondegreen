@@ -12,7 +12,7 @@ Any player that shows up in the Windows media flyout (the box that appears when 
 Free and open source under the MIT licence: no account, ads or analytics. See [Privacy](Privacy) for exactly what it sends.
 
 ### Does it slow my PC down?
-Until music plays, mondegreen is only a tray icon and a small reader: the overlay window isn't even created. Once it is, it's capped at 60 fps (30 if you choose), costs about half of one CPU core while animating, and nearly nothing while hidden. Listen mode is heavier because it's full-screen WebGL.
+Until music plays, mondegreen is only a tray icon and a small helper that waits for the player to say something. While a song plays it draws at 60 frames a second (30 if you choose, under **Options**), and it stops drawing completely while hidden. Full screen asks more of your graphics card; it lowers its own resolution if your PC can't keep up.
 
 ## Troubleshooting
 
@@ -20,19 +20,23 @@ Until music plays, mondegreen is only a tray icon and a small reader: the overla
 1. Is mondegreen running? Look for its icon in the tray (maybe under the `^` arrow).
 2. Is music actually playing? Press a volume key: the player should appear in the Windows media flyout. If it doesn't, mondegreen can't see it either.
 3. Did you hide it? Press `Ctrl` `Alt` `L`.
-4. Is listen mode open on another screen? The overlay steps aside while it is.
-5. With *Hide after pause* on, the lyrics hide when the music pauses. Press play.
+4. Is full screen open on another display? The desktop lyrics make way while it is.
+5. The lyrics hide a few seconds after the music pauses. Press play.
 
 ### "No synced lyrics for this one"
-Lyrics come from Kugou (word-timed) and LRCLIB (line-timed), and must match the song's length within a few seconds so a live version never gets studio timing. Very new, rare, regional or instrumental tracks may have none. The overlay says so and steps aside; listen mode keeps playing. mondegreen tries again after 6 hours.
+Lyrics come from Kugou (word-timed) and LRCLIB (line-timed), and must match the song's length within a few seconds so a live version never gets studio timing. Very new, rare, regional or instrumental tracks may have none. The overlay says so and steps aside. mondegreen tries again after 6 hours.
+
+### The words are in my way
+
+They step aside when the mouse comes near (turn that on under **Options** if it's off). Or move them with `Ctrl` `Alt` `M`, or hide them with `Ctrl` `Alt` `L`.
 
 ### The lyrics are early or late
 - Press `Ctrl` `Alt` `T` the moment you hear a line start; it's remembered for the song.
 - Use `Ctrl` `Alt` `[` / `]` for 0.1 s nudges.
-- With Bluetooth headphones, set the **Bluetooth delay** in settings once.
+- With Bluetooth headphones, choose **Bluetooth** once under **Timing**.
 
-### The visuals don't move with the beat
-The beat comes from your system audio. If Windows won't share it, lyrics still sync but the visuals don't pulse. Make sure the music plays through your **default output device**. If you switched devices and the beat stopped, restart mondegreen.
+### Nothing moves with the beat
+The beat comes from your system audio. If Windows won't share it, the lyrics stay in time but don't answer the beat. Make sure the music plays through your **default output device**. If you switched devices and the beat stopped, restart mondegreen.
 
 ### The overlay doesn't show over my game
 Overlays can't draw over games in *exclusive full-screen* mode. Switch the game to *borderless windowed*, and the overlay stays on top.
@@ -41,7 +45,8 @@ Overlays can't draw over games in *exclusive full-screen* mode. Switch the game 
 The exe isn't code-signed yet. Click **More info → Run anyway**. See [Installation](Installation).
 
 ### Nothing is detected on a work PC
-mondegreen reads what's playing with a small PowerShell script that ships with it. Some managed PCs block PowerShell scripts entirely; then it can't see what's playing.
+
+mondegreen reads what's playing with a small helper program, `media.exe`, that ships inside it. Some managed PCs block programs that aren't signed; then it can't see what's playing.
 
 ### Reset everything
 Quit mondegreen (tray → Quit), then delete `%APPDATA%\mondegreen\settings.json`. To clear the lyrics cache, delete `%APPDATA%\mondegreen\lyrics`.

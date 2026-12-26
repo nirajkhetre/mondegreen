@@ -1,8 +1,8 @@
 {
   "name": "mondegreen",
   "productName": "mondegreen",
-  "version": "0.5.0",
-  "description": "Synced lyrics overlay for Windows: word-by-word lyrics on top of your screen for Spotify and YouTube, moving with the beat, plus a full-screen listen mode.",
+  "version": "0.6.0",
+  "description": "Synced lyrics for Windows: the words of your Spotify or YouTube song on top of your screen, lit as they're sung, in twelve looks and eight full-screen scenes.",
   "keywords": [
     "lyrics",
     "synced-lyrics",
@@ -24,10 +24,13 @@
   "license": "MIT",
   "main": "main.js",
   "scripts": {
+    "helper": "node tools/media.js",
+    "prestart": "npm run helper",
     "start": "electron .",
     "test": "node test/check.js",
+    "film": "electron tools/film.js",
     "art": "electron tools/render.js",
-    "dist": "electron-builder --win"
+    "dist": "node tools/media.js --force && electron-builder --win"
   },
   "devDependencies": {
     "electron": "45.3.2",
@@ -37,6 +40,9 @@
     "appId": "io.github.nirajkhetre.mondegreen",
     "productName": "mondegreen",
     "copyright": "Copyright © 2026 Niraj Khetre",
+    "extraMetadata": {
+      "description": "mondegreen"
+    },
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -45,14 +51,15 @@
       "*.js",
       "*.html",
       "*.css",
-      "*.ps1",
+      "media.exe",
       "icon.png",
       "fonts/**",
+      "assets/scenes/**",
       "!tools/**",
       "!test/**"
     ],
     "asarUnpack": [
-      "*.ps1"
+      "media.exe"
     ],
     "win": {
       "target": [

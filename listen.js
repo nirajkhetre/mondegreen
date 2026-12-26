@@ -1,120 +1,136 @@
-// Listen mode: full screen, for when the music is the only thing on. A scene (scenes.js) paints a world from the
-// album cover and moves it on the beat clock; its objects (cassette, crowd, planet...) react to the same clock;
-// the shared stage sets the lyrics in that scene's type. The HUD shows on mouse move.
+// Full screen, for when the music is the only thing on. Page and Night are the 3D page itself (bounce.js), Liquid, Rain,
+// Sunlight and Record are drawn by matter.js, and the rest (scenes.js) are a room around the same lyric stage the overlay
+// uses. The controls show when the mouse moves.
+const { SCENES: NAMES } = require('./looks')
 const $ = s => document.querySelector(s)
-const body = document.body
-const gl = Scenes($('#gl'))
-const stage = Stage($('#stage'))
-const ORDER = Object.keys(SCENES)
-const MODES = ['lines', 'word', 'off']
-const mmss = ms => `${Math.floor(Math.max(0, ms) / 60000)}:${String(Math.floor(Math.max(0, ms) / 1000) % 60).padStart(2, '0')}`
-let scene = '', cur = {}, mode = null // null: each scene's own default (big word for Rave and Arena, lines elsewhere)
-let target = [[0.06, 0.05, 0.12], [0.95, 0.4, 0.6], [0.4, 0.5, 1], [1, 0.8, 0.4]], colors = target.map(c => [...c])
+const body = document.body, root = document.documentElement
+const stage = Stage($('#stage')), ORDER = Object.keys(NAMES)
+let page = null, scene = '', cur = {}, words = true
+let clock = null, tempo = 0 // clock: set while the screen shows something that isn't synced to a song
 
 const live = Live({
   reports: false, // the overlay reports state and owns nudge/tap; this window only draws
-  settings: s => { setScene(s.scene || 'aurora', false); if (live.demo) { stage.lyrics(Stage.demo); body.classList.remove('nolyrics') } },
-  accent: c => { document.documentElement.style.setProperty('--accent', c); stage.accent(c); if (!live?.palette) target = fromAccent(c) },
-  track: d => { stage.lyrics(null); title(d); body.classList.add('nolyrics') },
-  lyrics: data => { stage.lyrics(data); body.classList.toggle('nolyrics', !data) },
-  art: url => { setArt(document, url); cur.art?.(url) },
-  palette: p => { target = p },
+  settings: s => { setScene(s.scene || 'page', false); if (live.demo) { stage.lyrics(Stage.demo); body.classList.remove('nolyrics') } },
+  accent: c => { root.style.setProperty('--accent', c); root.style.setProperty('--glow', Stage.tones(c).glow); stage.accent(c); paint(c) },
+  palette: p => stage.palette(p),
+  track: d => { stage.palette(null); title(d); setArt(document, null); stage.art(null); print() },
+  lyrics: () => { print(); stage.parts(live.parts, live.np.dur) },
+  art: url => { setArt(document, url); stage.art(url); cur.art?.(url) },
+  state: () => deck.state(),
+  skip: () => { page?.sink(); stage.skip() },
   message: (t, ms) => toast(t, ms),
   wake: () => wake(),
 })
+const deck = Deck($('#deck'), live)
 
-// a palette from the accent alone, for covers without strong colours (or before the cover arrives)
-function fromAccent(c) {
-  const g = document.createElement('canvas').getContext('2d'); g.fillStyle = c
-  const h = g.fillStyle, rgb = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
-  return [rgb.map(v => v * 0.12), rgb, [rgb[2], rgb[0], rgb[1]], rgb.map(v => 0.55 + 0.45 * v)]
+function paint(c) {
+  const t = Stage.tones(c), glow = [1, 3, 5].map(i => parseInt(t.glow.slice(i, i + 2), 16) / 255)
+  page?.paint(scene === 'night' ? { set: [0.085, 0.09, 0.102], plain: [0.6, 0.61, 0.64], lit: glow, ball: [0.5, 0.51, 0.53], warm: [0.6, 0.62, 0.7] }
+    : { set: t.set, plain: [0.97, 0.97, 0.975], lit: t.lit, ball: [0.08, 0.09, 0.1], warm: [0.75, 0.78, 0.86] })
 }
-
 function title(d) {
-  const t = d.title || 'Press play', a = d.title ? d.artist : 'mondegreen · listen mode'
-  for (const [b, s] of [['#title b', '#title span'], ['#big b', '#big span'], ['#hT', '#hA']]) { $(b).textContent = t; $(s).textContent = a }
-  cur.title?.(d.title ? d : { title: '', artist: '' })
+  const t = d.title || (live.demo ? 'Demo song' : 'Nothing playing yet'), a = d.title ? d.artist : live.demo ? 'mondegreen' : 'Start a song on Spotify or YouTube'
+  for (const [b, s] of [['#title b', '#title span'], ['#big b', '#big span']]) { $(b).textContent = t; $(s).textContent = a }
+  cur.title?.({ title: t, artist: a })
+}
+/** What's on the screen: the lyrics, or the song's name over and over when there are none (or they're switched off). */
+function print() {
+  const d = live.demo ? Stage.demo : live.data, np = live.np, sing = d?.lines && words, s = SCENES[scene]
+  body.classList.toggle('nolyrics', !sing)
+  if (sing) clock = null
+  else { clock = Stage.titles(np.title ? [np.title, np.artist] : live.demo ? ['Demo song'] : ['play a song', 'on Spotify', 'or YouTube']); clock.at = performance.now() }
+  if (s?.bounce) page.lyrics(sing ? d.lines : clock.lines, { timed: sing && d.kind === 'word' })
+  else stage.lyrics(sing ? d : s?.matter ? { kind: 'line', lines: clock.lines } : null)
 }
 
-// ---- scenes and lyric modes ----
-function setScene(name, save = true) {
-  if (!SCENES[name]) name = 'aurora'
+// ---- scenes ----
+/** One scene melts into the next. The old one stays until the new one can show its line. */
+async function setScene(name, save = true) {
+  if (!SCENES[name]) name = 'page'
+  const mine = ++going, s = SCENES[name]
+  if (!scene || name === scene || document.hidden || !document.startViewTransition || (s.bounce && SCENES[scene].bounce)) return change(name, save) // on the page itself, night simply falls
+  thumb(name)
+  if (s.bounce) { paper(); while (page && !page.up) await new Promise(r => setTimeout(r, 16)) } else await stage.prepare(`fs-${name}`)
+  if (mine !== going) return // another one was picked meanwhile
+  melting?.skipTransition()
+  const t = melting = document.startViewTransition(() => { change(name, save); for (let i = 0; i < 9 && (i < 2 || !(SCENES[scene].bounce ? page.on : stage.ready)); i++) draw(performance.now()) })
+  t.ready.catch(() => {}); t.finished.finally(() => { if (melting === t) melting = null })
+}
+let melting = null, going = 0
+/** The 3D page, made when it's first needed. */
+function paper() { if (!page && (page = Bounce($('#page'), { max: 12.2 }))) { paint(live.accent); page.look({ pitch: 46, dist: 20, aimZ: -1.45, zoom: 5.5, panY: -0.02, far: 4.2 }, true) } return page }
+function change(name, save) {
+  let s = SCENES[name]
+  if (s.bounce && !paper()) s = SCENES[name = 'mono'] // no WebGL here
   if (name !== scene) {
-    scene = name; body.dataset.scene = name
-    const root = $('#props'); root.replaceChildren()
-    $('#stage').append(stage.el) // a scene may borrow the lyrics (Late Night Texts puts them in its phone); take them back first
-    cur = SCENES[name].mount?.(root, { stage: stage.el }) || {}
+    const from = SCENES[scene]; scene = name; body.dataset.scene = name
+    body.classList.toggle('light', !!s.light); body.classList.toggle('bounce', !!s.bounce); body.classList.toggle('matter', !!s.matter)
+    $('#page').classList.toggle('on', !!s.bounce)
+    page?.night(name === 'night' ? 1 : 0, !from?.bounce); paint(live.accent)
+    $('#props').replaceChildren(); cur = s.mount?.($('#props')) || {}
+    show(); print(); stage.parts(live.parts, live.np.dur)
     title(live.np || {}); setArt(document, live.art); cur.art?.(live.art)
-    document.querySelectorAll('#scenes button').forEach(b => b.classList.toggle('on', b.dataset.scene === name))
-    if (save) toast(`${SCENES[name].name} · ${SCENES[name].who}`)
-  }
-  stage.set({ ...live.S, style: `fs-${name}`, x: 0.5, y: 0.5, next: true, singer: false, tag: false })
-  lyricMode()
+    if (s.bounce && !from?.bounce) page.settle()
+    if (save) toast(NAMES[name][1])
+  } else show()
+  thumb()
   if (save) ipcRenderer.send('set', { scene: name })
-  wake()
+  wake(true)
 }
-// the phone in Late Night Texts always shows chat bubbles, so big-word mode doesn't apply there
-const effective = () => { const m = mode || (SCENES[scene]?.word ? 'word' : 'lines'); return scene === 'texts' && m === 'word' ? 'lines' : m }
-function lyricMode() { const m = effective(); body.classList.toggle('wordmode', m === 'word'); body.classList.toggle('lyricsoff', m === 'off') }
-ORDER.forEach((k, i) => {
-  const b = document.createElement('button'); b.dataset.scene = k
-  const n = document.createElement('kbd'); n.textContent = (i + 1) % 10
-  b.append(n, SCENES[k].name); b.onclick = () => setScene(k); $('#scenes').append(b)
-})
+function show() {
+  stage.set({ ...live.S, style: `fs-${scene}`, x: 0.5, y: 0.5, next: true, tag: false })
+  $('#words button').textContent = words ? 'Hide lyrics' : 'Show lyrics'
+}
+function lyrics() { words = !words; show(); print(); thumb(); wake() }
+for (const k of ORDER) { const b = document.createElement('button'); b.textContent = NAMES[k][0]; b.dataset.scene = k; b.setAttribute('role', 'radio'); b.title = NAMES[k][1]; b.onclick = () => setScene(k); $('#scenes').append(b) }
+function thumb(picked = scene) {
+  root.style.setProperty('--barw', `${$('.bar').offsetWidth}px`)
+  for (const b of document.querySelectorAll('#scenes button')) {
+    const on = b.dataset.scene === picked; b.classList.toggle('on', on); b.setAttribute('aria-checked', on)
+    if (on) Object.assign($('#scenes .thumb').style, { width: `${b.offsetWidth}px`, translate: `${b.offsetLeft}px` })
+  }
+}
+document.fonts.ready.then(() => { if (scene) { show(); print() } })
+addEventListener('resize', () => { deck.resize(); if (scene) { show(); thumb() } })
 
-// ---- HUD, keys, toasts ----
-let awakeT
-addEventListener('mousemove', () => { body.classList.add('awake'); clearTimeout(awakeT); awakeT = setTimeout(() => body.classList.remove('awake'), 2600) })
-awakeT = setTimeout(() => body.classList.remove('awake'), 3500)
-document.querySelectorAll('[data-do]').forEach(b => b.onclick = () => ipcRenderer.send('control', b.dataset.do))
+// ---- controls, keys, short messages ----
+let awakeT, toastT
+function awake() { body.classList.add('awake'); clearTimeout(awakeT); awakeT = setTimeout(() => { if (deck.held === null) body.classList.remove('awake'); else awake() }, 2600) }
+addEventListener('mousemove', awake); awake()
+$('#words button').onclick = lyrics
+$('#leave').onclick = () => ipcRenderer.send('listen', false)
 addEventListener('keydown', e => {
-  const k = e.key.toLowerCase()
-  if (e.key === 'Escape') ipcRenderer.send('listen', false)
-  else if (e.key === ' ') ipcRenderer.send('control', 'toggle')
-  else if (e.key === 'ArrowRight') ipcRenderer.send('control', 'next')
-  else if (e.key === 'ArrowLeft') ipcRenderer.send('control', 'prev')
-  else if (/^[0-9]$/.test(e.key) && ORDER[(+e.key + 9) % 10]) setScene(ORDER[(+e.key + 9) % 10])
-  else if (k === 's') setScene(ORDER[(ORDER.indexOf(scene) + 1) % ORDER.length])
-  else if (k === 'l') { mode = MODES[(MODES.indexOf(effective()) + 1) % MODES.length]; lyricMode(); toast({ lines: 'lyrics: lines', word: 'lyrics: one big word at a time', off: 'lyrics off' }[mode]) }
+  const k = e.key.toLowerCase(), go = d => setScene(ORDER[(ORDER.indexOf(scene) + d + ORDER.length) % ORDER.length])
+  if (k === 'escape') ipcRenderer.send('listen', false)
+  else if (k === 'tab') return awake()
+  else if (e.target.tagName === 'BUTTON' && (k === ' ' || k === 'enter')) return awake()
+  else if (k === ' ') deck.press('toggle')
+  else if (k === 'arrowright' || k === 'arrowleft') { const d = k === 'arrowright' ? 1 : -1; if (e.shiftKey) deck.press(d > 0 ? 'next' : 'prev'); else { deck.step(5 * d); awake() } }
+  else if (ORDER[k - 1]) setScene(ORDER[k - 1])
+  else if (k === 's') go(1)
+  else if (k === 'l') lyrics()
   else return
   e.preventDefault()
 })
-let toastT
-function toast(t, ms = 2200) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms) }
+function toast(t, ms = 2200) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms) }
 
-// ---- the loop ----
-// The beat clock (bt) only moves forward: it follows the tracker's beat phase when a tempo is locked, and ticks at an
-// easy ~96 BPM when there isn't one, so scenes never jump when the tracker re-locks.
-const RES = 0.6 // the scenes are soft light, so they're drawn at 60% resolution and scaled up
-let raf = 0, timer = 0, last = 0, warp = 0, bt = 0, lastPh = 0
-function wake() { if (!raf && !timer) raf = requestAnimationFrame(loop) }
-function loop(now) {
-  raf = timer = 0
-  if (!live.S || !scene) return
-  const dt = Math.min(100, now - (last || now)) / 1000
-  last = now
-  const f = live.frame(now, { wantSpectrum: scene === 'aurora' || scene === 'texts' })
+// ---- the loop: as smooth as the screen can show, unless this computer can't keep up; 20 a second once it's paused ----
+let last = 0
+const wake = Pace(draw)
+function draw(now, T, due) {
+  if (!live.S || !scene) return 0
+  const dt = Math.min(100, now - (last || now)) / 1000, s = SCENES[scene]; last = now
+  let f = live.frame(now)
   live.listen(!f.paused)
-  if (f.bpm) { let d = f.phase - lastPh; if (d < -0.5) d += 1; if (d > 0 && d < 0.5) bt += d; lastPh = f.phase }
-  else bt += dt * (f.playing ? 1.6 : 0.2)
-  for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) colors[i][k] += (target[i][k] - colors[i][k]) * Math.min(1, dt * 1.5)
-  warp += dt * (0.1 + 0.5 * f.energy + 2.2 * f.kick)
-  const dur = live.np.dur || 0, prog = dur ? Math.min(1, Math.max(0, f.p / dur)) : 0, phase = bt % 1
-
-  const c = $('#gl'), w = Math.round(innerWidth * devicePixelRatio * RES), h = Math.round(innerHeight * devicePixelRatio * RES)
-  if (c.width !== w || c.height !== h) { c.width = w; c.height = h }
-  gl.draw(scene, { uTime: now / 1000, uBT: bt % 4096, uPhase: phase, uBar: Math.floor(bt / 4) % 1024, uKick: f.kick, uEnergy: f.energy, uLow: f.low,
-    uHigh: f.high, uWarp: warp, uProg: prog, uTempo: f.bpm || 0, colors })
-  stage.frame(f)
-  cur.update?.({ dt, now, bt, phase, inBar: Math.floor(bt) % 4, bar: Math.floor(bt / 4), bpm: f.bpm, kick: f.kick, energy: f.energy, low: f.low, high: f.high,
-    spectrum: f.spectrum, prog, pos: f.p, dur, playing: f.playing, vocal: f.vocal, lines: (live.demo ? Stage.demo : live.data)?.lines })
-
-  if (body.classList.contains('awake')) {
-    $('#hTime').textContent = `${mmss(f.p)} / ${mmss(dur)}`
-    $('#hFill').style.width = `${(prog * 100).toFixed(2)}%`
-    $('#pp').innerHTML = live.np.playing ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : '<path d="M7 5l12 7-12 7z"/>'
-  }
-  const gap = f.paused ? 50 : 1000 / 60 - 1.5 // 60 fps while playing, 20 while paused (the world keeps drifting, cheaply)
-  timer = setTimeout(() => { timer = 0; raf = requestAnimationFrame(loop) }, Math.max(0, gap - (performance.now() - now) - 4))
+  if (clock) f = { ...f, p: (now - clock.at) % clock.end, playing: f.playing || !live.np.title, paused: f.paused && !!live.np.title }
+  else if (deck.held !== null) f.p += deck.held - live.pos // while the scrubber is dragged, the words go along
+  if (s.bounce) {
+    page.fit(dt * 1000, due)
+    if (f.bpm && Math.abs(f.bpm - tempo) > 3) page.tempo(tempo = f.bpm)
+    page.lean(2.5 * Math.sin(now / 9000), 1.5 * Math.sin(now / 13000)) // the camera is never quite still
+    page.frame({ p: f.p, dt, playing: f.playing })
+  } else { stage.frame({ ...f, due }); cur.update?.({ dt, energy: f.energy }) }
+  if (body.classList.contains('awake')) deck.frame()
+  return f.paused && f.pausedFor > 3500 && !body.classList.contains('awake') ? 20 : 120
 }
-title({})
+title({}); deck.state()

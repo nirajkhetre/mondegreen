@@ -1,46 +1,52 @@
-# Settings and sync
+# Settings and timing
 
-Open settings by clicking the tray icon or pressing `Ctrl` `Alt` `O`. Every change applies to the real overlay right away; there's no Save button.
+Click the tray icon or press `Ctrl` `Alt` `O`. The window has five views, and every change applies to the real lyrics at once. There's no Save button.
 
-<img src="https://raw.githubusercontent.com/nirajkhetre/mondegreen/main/docs/img/settings.jpg" width="100%" alt="The mondegreen settings window">
+## Now
+
+<img src="https://raw.githubusercontent.com/nirajkhetre/mondegreen/main/docs/img/window/now.jpg" width="100%" alt="The Now view">
+
+The song being sung on a 3D page, with its cover, facts about it (album, year, tempo) and a player. **Full screen** opens the [scenes](Listen-Mode).
 
 ## Look
 
-Pick any of the [17 looks](Overlay-Looks). Each card plays a live preview when you hover it. The vibe chips (*Main character*, *Soft & cute*, *Artsy chaos*, *Retro nerd*, *Deep focus*) filter the list.
+<img src="https://raw.githubusercontent.com/nirajkhetre/mondegreen/main/docs/img/window/look.jpg" width="100%" alt="The Look view">
 
-## Placement
+- **On the desktop / Full screen:** choose a [look](Overlay-Looks) or a [scene](Listen-Mode).
+- **Try it on:** a wall, a white document or code, so you see how it reads on your kind of work.
+- **Colour:** from the album cover, or one of the dots.
+- **Beat:** how strongly the words answer the beat.
 
-- **On the little monitor:** drag the lyrics bar where you want it. With more than one display, pick which one.
-- **By hand:** click *Place it by hand* (or press `Ctrl` `Alt` `M`). The real lyrics become draggable: drag them anywhere, scroll to resize, then press `Enter` or `Esc`.
+## Place
 
-The position is saved relative to the screen, so it stays put when the resolution changes.
+<img src="https://raw.githubusercontent.com/nirajkhetre/mondegreen/main/docs/img/window/place.jpg" width="100%" alt="The Place view">
 
-## Size, punch and colour
+- **Drag the words** on the picture of your screen. With more than one display, pick which.
+- **Size:** 60 to 180 %.
+- **Place it on the real screen** (or `Ctrl` `Alt` `M`): drag the real lyrics anywhere, scroll to resize, then press `Enter` or `Esc`.
 
-| Setting | What it does |
+The position is kept relative to the screen, so it stays put when the resolution changes.
+
+## Timing
+
+<img src="https://raw.githubusercontent.com/nirajkhetre/mondegreen/main/docs/img/window/timing.jpg" width="100%" alt="The Timing view">
+
+mondegreen follows the player's own clock, so it's usually right. When it isn't:
+
+- **Tap:** press `Ctrl` `Alt` `T` (or **Tap**) the moment you hear a line start. It snaps to the nearest line and remembers it **for that song**.
+- **Earlier / Later:** `Ctrl` `Alt` `[` and `]` move the words by 0.1 s, also remembered per song.
+- **Wired / Bluetooth:** wireless headphones play a little late. **Bluetooth** holds the words and the beat back by 220 ms; the slider goes from 0 to 500 ms.
+
+## Options
+
+| Option | What it does |
 |---|---|
-| **Size** | 60% to 180%. |
-| **Beat punch** | How hard the lyrics react to the beat, from *chill* to *unhinged*. |
-| **Colour** | *From the album art* picks the loudest colour on each cover. Or choose a fixed colour. |
-
-## Sync
-
-mondegreen follows the player's own clock, so it's usually right on. When it isn't:
-
-- **Tap to sync:** press `Ctrl` `Alt` `T` (or *Tap* in settings) the moment you hear a line start. It snaps to the nearest line and remembers the offset **for that song**.
-- **Nudge:** `Ctrl` `Alt` `[` and `]` move the lyrics 0.1 s earlier or later, also remembered per song.
-- **Bluetooth delay:** wireless headphones play audio a little late. Choose *Bluetooth* (220 ms) or set your own delay from 0 to 500 ms. It holds both the lyrics and the beat back to match what you hear.
-
-## Also
-
-| Setting | What it does |
-|---|---|
-| **Next line** | Shows the upcoming line under the current one. |
-| **Singer** | The headphone blob in the Sticker Singer look. |
-| **Song tag** | The small label with what's playing. |
-| **Hide after pause** | Hides the lyrics 5 s, 15 s or 1 min after the music pauses, or never. |
-| **Start with Windows** | Starts mondegreen a few seconds after you sign in, so it stays out of the way while Windows starts up. Works for the portable exe too. |
-| **60 or 30 fps** | *Silky 60* or *Battery 30*. The overlay never draws faster than this. |
+| **Show the next line** | A small line under the current one |
+| **Show the song's name when it starts** | A short label with title and artist |
+| **Step aside when the mouse comes near** | The words fade so you can work underneath |
+| **Hide when paused** | After 5 s, 15 s or 1 min, or never |
+| **Smoothness** | 60 frames a second, or 30 to save battery |
+| **Start with Windows** | Starts a few seconds after you sign in. Works for the portable app too |
 
 ## Where settings live
 
